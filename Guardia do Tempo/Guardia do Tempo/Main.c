@@ -83,19 +83,19 @@ void carregar_fase(
 
         // FASE 1 - EGITO ANTIGO
         objetosHistoricos[0] = (objetoInterativo){
-            350, 395, 30, 30,
+            770, 545, 30, 30,
             "Papiro com hieroglifos",
             "Os egipcios desenvolveram um sistema de escrita chamado hieroglifos. Eles utilizavam desenhos e simbolos para representar palavras, sons e ideias. Escreviam em paredes, monumentos e folhas feitas de papiro."
         };
 
         objetosHistoricos[1] = (objetoInterativo){
-            1150, 320, 30, 30,
+            1150, 205, 30, 30,
             "Vaso canopico",
             "Os antigos egipcios acreditavam na vida apos a morte e praticavam a mumificacao. Durante esse processo, determinados orgaos eram retirados e guardados em recipientes especiais chamados vasos canopicos."
         };
 
         objetosHistoricos[2] = (objetoInterativo){
-            1600, 395, 30, 30,
+            1525, 425, 30, 30,
             "Miniatura de um shaduf",
             "O rio Nilo era essencial para o Egito Antigo. Suas cheias deixavam o solo fertil para a agricultura. Os egipcios utilizavam o shaduf para elevar agua e irrigar as plantacoes."
         };
