@@ -135,7 +135,26 @@ void carregar_fase(
         plataformas[19] = (plataforma){ 1950, 390, 150, 25 };
         
         
+        // OBSTACULOS DA FASE 1 - EGITO ANTIGO
+
+        // 1. Bloqueio de rota (obstaculo original)
         obstaculos[0] = (obstaculo){ 650, 470, 40, 30 };
+
+        // 2. Desafio na rota elevada
+        obstaculos[1] = (obstaculo){ 980, 140, 40, 30 };
+
+        // 3. Desafio de salto próximo ao shaduf
+        obstaculos[2] = (obstaculo){ 1450, 430, 40, 30 };
+
+        // 4. Obstaculo de exploração
+        obstaculos[3] = (obstaculo){ 1200, 510, 40, 30 };
+
+        // 5. Obstaculo no percurso final
+        obstaculos[4] = (obstaculo){ 1780, 420, 40, 30 };
+
+        // 6. Desafio próximo ao chefe
+        obstaculos[5] = (obstaculo){ 2110, 440, 40, 30 };
+
 
         *chefeX = 2335;
         *chefeY = 460;
@@ -395,7 +414,7 @@ int main()
     int qtdPlataformas = 20;
 
     // OBSTACULOS EGITO ANTIGO
-    obstaculo obstaculosEgito[1];
+    obstaculo obstaculosEgito[6];
 
     // OBSTACULOS DA GRECIA ANTIGA
     obstaculo obstaculosGrecia[1];
@@ -416,9 +435,9 @@ int main()
         &larguraCenario
     );
 
-    int qtdObstaculos = 1;
+    int qtdObstaculos = 6;
 
-    bool obstaculoSuperado = false;
+    bool obstaculosSuperados[6] = { false };
 
     // Reinicia apenas os dados da partida
     // (mantem plataformas, obstaculos e configuracoes originais)
@@ -446,7 +465,10 @@ int main()
                 &chefeY, \
                 &larguraCenario \
             ); \
-            obstaculoSuperado = false; \
+            qtdObstaculos = 6; \
+            for (int i = 0; i < 6; i++) { \
+            obstaculosSuperados[i] = false; \
+            } \
             invulneravel = false; \
             tempoInvulneravel = 0; \
             personagemVisivel = true; \
@@ -569,6 +591,7 @@ int main()
                                 objetosHistoricos = objetosGrecia;
                                 plataformas = plataformasGrecia;
                                 obstaculos = obstaculosGrecia;
+                                qtdObstaculos = 1;
 
                                 carregar_fase(
                                     faseAtual,
@@ -608,7 +631,11 @@ int main()
                                 perguntaAtual = 0;
                                 mostrarInformacao = false;
                                 pertoDoObjeto = false;
-                                obstaculoSuperado = false;
+
+                                for (int i = 0; i < 6; i++) {
+                                    obstaculosSuperados[i] = false;
+                                }
+                               
                                 invulneravel = false;
                                 tempoInvulneravel = 0;
                                 personagemVisivel = true;
@@ -939,11 +966,13 @@ int main()
                     }
                 }
                 // GANHA PONTOS AO SUPERAR O OBSTACULO
-                if (!obstaculoSuperado &&
-                    posicaoX > obstaculos[0].x + obstaculos[0].largura) {
+                for (int i = 0; i < qtdObstaculos; i++) {
+                    if (!obstaculosSuperados[i] &&
+                        posicaoX > obstaculos[i].x + obstaculos[i].largura) {
 
-                    pontuacao += 50;
-                    obstaculoSuperado = true;
+                        pontuacao += 50;
+                        obstaculosSuperados[i] = true;
+                    }
                 }
 
                 // PERDA DE VIDAS
