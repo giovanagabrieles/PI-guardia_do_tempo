@@ -17,10 +17,6 @@ void desenhar_tela_menu(ALLEGRO_FONT* titulo,
     ALLEGRO_FONT* fonte, float botaoX,
     float botaoLargura, float botaoAltura);
 
-void desenhar_tela_carregar_jogo(ALLEGRO_FONT* titulo,
-    ALLEGRO_FONT* fonte, float botaoX,
-    float botaoLargura, float botaoAltura);
-
 void desenhar_tela_pausa(ALLEGRO_FONT* titulo,
     ALLEGRO_FONT* fonte, float botaoX,
     float botaoLargura, float botaoAltura);

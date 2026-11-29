@@ -17,7 +17,6 @@
 // ESTADOS DO JOGO
 typedef enum {
     MENU,
-    CARREGAR_JOGO,
     GAMEPLAY,
     PAUSA,
     QUESTIONARIO,
@@ -847,23 +846,7 @@ int main()
                     estado = GAMEPLAY;
                 }
                 else if (clicou_botao(mx, my, botaoX, 340, botaoLargura, botaoAltura)) {
-                    estado = CARREGAR_JOGO;
-                }
-                else if (clicou_botao(mx, my, botaoX, 430, botaoLargura, botaoAltura)) {
                     jogoEmExecucao = false;
-                }
-            }
-            else if (estado == CARREGAR_JOGO) {
-                if (clicou_botao(mx, my, botaoX, 250, botaoLargura, botaoAltura)) {
-                    // Ainda nao existe salvamento; inicia uma partida demonstrativa.
-                    REINICIAR_PARTIDA();
-                    estado = GAMEPLAY;
-                }
-                else if (clicou_botao(mx, my, botaoX, 340, botaoLargura, botaoAltura)) {
-                    printf("Ainda nao ha um segundo jogo salvo.\n");
-                }
-                else if (clicou_botao(mx, my, botaoX, 430, botaoLargura, botaoAltura)) {
-                    estado = MENU;
                 }
             }
             else if (estado == PAUSA) {
@@ -1162,16 +1145,11 @@ int main()
         if (redesenhar && al_is_event_queue_empty(fila)) {
             redesenhar = false;
 
-            // MENU E CARREGAMENTO
-            if (estado == MENU || estado == CARREGAR_JOGO) {
+            // MENU INICIAL
+            if (estado == MENU) {
                 al_clear_to_color(al_map_rgb(190, 150, 210));
 
-                if (estado == MENU) {
-                    desenhar_tela_menu(titulo, fonte, botaoX, botaoLargura, botaoAltura);
-                }
-                else {
-                    desenhar_tela_carregar_jogo(titulo, fonte, botaoX, botaoLargura, botaoAltura);
-                }
+                desenhar_tela_menu(titulo, fonte, botaoX, botaoLargura, botaoAltura);
             }
 
             // QUESTIONARIO

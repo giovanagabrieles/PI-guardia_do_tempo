@@ -34,29 +34,9 @@ void desenhar_tela_menu(ALLEGRO_FONT* titulo,
         "NOVO JOGO", fonte, al_map_rgb(0, 0, 255));
 
     desenhar_botao(botaoX, 340, botaoLargura, botaoAltura,
-        "CARREGAR JOGO", fonte, al_map_rgb(0, 0, 255));
-
-    desenhar_botao(botaoX, 430, botaoLargura, botaoAltura,
         "SAIR", fonte, al_map_rgb(0, 0, 255));
 }
 
-// DESENHA A TELA DE CARREGAR JOGO
-void desenhar_tela_carregar_jogo(ALLEGRO_FONT* titulo,
-    ALLEGRO_FONT* fonte, float botaoX,
-    float botaoLargura, float botaoAltura)
-{
-    al_draw_text(titulo, al_map_rgb(0, 0, 255),
-        640, 150, ALLEGRO_ALIGN_CENTER, "CARREGAR JOGO");
-
-    desenhar_botao(botaoX, 250, botaoLargura, botaoAltura,
-        "JOGO 01", fonte, al_map_rgb(0, 0, 255));
-
-    desenhar_botao(botaoX, 340, botaoLargura, botaoAltura,
-        "JOGO 02", fonte, al_map_rgb(0, 0, 255));
-
-    desenhar_botao(botaoX, 430, botaoLargura, botaoAltura,
-        "VOLTAR", fonte, al_map_rgb(0, 0, 255));
-}
 
 // DESENHA A TELA DE PAUSA
 void desenhar_tela_pausa(ALLEGRO_FONT* titulo,
