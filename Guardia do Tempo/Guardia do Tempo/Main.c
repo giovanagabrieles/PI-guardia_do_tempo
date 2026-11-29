@@ -138,7 +138,7 @@ void carregar_fase(
         // OBSTACULOS DA FASE 1 - EGITO ANTIGO
 
         // 1. Bloqueio de rota (obstaculo original)
-        obstaculos[0] = (obstaculo){ 650, 470, 40, 30 };
+        obstaculos[0] = (obstaculo){ 650, 480, 40, 30 };
 
         // 2. Desafio na rota elevada
         obstaculos[1] = (obstaculo){ 980, 140, 40, 30 };
@@ -147,13 +147,13 @@ void carregar_fase(
         obstaculos[2] = (obstaculo){ 1450, 430, 40, 30 };
 
         // 4. Obstaculo de exploração
-        obstaculos[3] = (obstaculo){ 1200, 510, 40, 30 };
+        obstaculos[3] = (obstaculo){ 1200, 520, 40, 30 };
 
         // 5. Obstaculo no percurso final
-        obstaculos[4] = (obstaculo){ 1780, 420, 40, 30 };
+        obstaculos[4] = (obstaculo){ 1780, 430, 40, 30 };
 
         // 6. Desafio próximo ao chefe
-        obstaculos[5] = (obstaculo){ 2110, 440, 40, 30 };
+        obstaculos[5] = (obstaculo){ 2110, 450, 40, 30 };
 
 
         *chefeX = 2335;
