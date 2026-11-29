@@ -211,9 +211,7 @@ void trocar_fundo(int faseAtual, ALLEGRO_BITMAP** fundoAtual) {
 
     // Carrega somente o fundo da fase atual
     if (faseAtual == 1) {
-        *fundoAtual = al_load_bitmap(
-            "assets/egito/fundo_egito.png"
-        );
+        *fundoAtual = al_load_bitmap( "assets/egito/fundo_egito.png");
     }
     else if (faseAtual == 2) {
         *fundoAtual = al_load_bitmap(
@@ -244,7 +242,24 @@ int main()
     // CARREGA SOMENTE O FUNDO DA FASE INICIAL
     ALLEGRO_BITMAP* fundoAtual = NULL;
 
+    // IMAGENS DOS OBJETOS HISTORICOS DO EGITO
+    ALLEGRO_BITMAP* imagemPapiro = NULL;
+    ALLEGRO_BITMAP* imagemVasoCanopico = NULL;
+    ALLEGRO_BITMAP* imagemShaduf = NULL;
+
     trocar_fundo(1, &fundoAtual);
+
+    // CARREGA OS OBJETOS HISTORICOS DO EGITO
+    imagemPapiro = al_load_bitmap("assets/egito/objetos/papiro.png" );
+
+    imagemVasoCanopico = al_load_bitmap("assets/egito/objetos/vaso_canopico.png");
+
+    imagemShaduf = al_load_bitmap("assets/egito/objetos/shaduf.png");
+
+   
+    if (!imagemPapiro || !imagemVasoCanopico || !imagemShaduf) {
+        printf("Erro ao carregar uma ou mais imagens dos objetos do Egito!\n");
+    }
 
     ALLEGRO_FONT* fonte = al_load_ttf_font("arial.ttf", 22, 0);
     ALLEGRO_FONT* titulo = al_load_ttf_font("arial.ttf", 42, 0);
@@ -1348,13 +1363,30 @@ int main()
                 );
 
                 for (int i = 0; i < 3; i++) {
+
+                    ALLEGRO_BITMAP* imagemObjeto = NULL;
+
+                    // Seleciona a imagem correspondente ao objeto
+                    if (faseAtual == 1) {
+                        if (i == 0) {
+                            imagemObjeto = imagemPapiro;
+                        }
+                        else if (i == 1) {
+                            imagemObjeto = imagemVasoCanopico;
+                        }
+                        else if (i == 2) {
+                            imagemObjeto = imagemShaduf;
+                        }
+                    }
+
                     desenhar_objeto_interativo(
                         objetosHistoricos[i],
                         cameraX,
                         pertoDoObjeto && objetoAtual == i,
                         objetosEncontrados[i],
                         fonte,
-                        faseAtual
+                        faseAtual,
+                        imagemObjeto
                     );
                 }
 
@@ -1462,7 +1494,18 @@ int main()
     al_destroy_timer(timer);
     al_destroy_event_queue(fila);
    
-   
+    // LIBERA AS IMAGENS DOS OBJETOS DO EGITO
+    if (imagemPapiro != NULL) {
+        al_destroy_bitmap(imagemPapiro);
+    }
+
+    if (imagemVasoCanopico != NULL) {
+        al_destroy_bitmap(imagemVasoCanopico);
+    }
+
+    if (imagemShaduf != NULL) {
+        al_destroy_bitmap(imagemShaduf);
+    }
 
     if (fundoAtual != NULL) {
         al_destroy_bitmap(fundoAtual);
