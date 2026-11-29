@@ -417,14 +417,149 @@ void desenhar_obstaculos(
 
 
         }
+
+
         else {
 
-            // Grecia: obstaculo original preservado
+            // GRECIA: FRAGMENTO DE COLUNA DORICA COM ESPINHOS
+
+            ALLEGRO_COLOR marmore = al_map_rgb(164, 158, 140);
+            ALLEGRO_COLOR marmoreClaro = al_map_rgb(205, 197, 174);
+            ALLEGRO_COLOR marmoreEscuro = al_map_rgb(103, 101, 91);
+
+            ALLEGRO_COLOR espinho = al_map_rgb(75, 75, 68);
+            ALLEGRO_COLOR ponta = al_map_rgb(130, 126, 110);
+
+            ALLEGRO_COLOR sombra = al_map_rgba(25, 23, 20, 90);
+
+            // Sombra
+            al_draw_filled_ellipse(
+                x + largura / 2,
+                y + altura - 1,
+                19, 2,
+                sombra
+            );
+
+            // CORPO VERTICAL DA COLUNA
             al_draw_filled_rectangle(
-                x, y,
-                x + largura, y + altura,
-                al_map_rgb(150, 75, 55)
+                x + 12, y + 2,
+                x + 28, y + 27,
+                marmoreEscuro
+            );
+
+            al_draw_filled_rectangle(
+                x + 14, y + 2,
+                x + 26, y + 26,
+                marmore
+            );
+
+            // SULCOS VERTICAIS
+            for (int j = 0; j < 3; j++) {
+                float sulcoX = x + 17 + j * 4;
+
+                al_draw_line(
+                    sulcoX, y + 5,
+                    sulcoX, y + 24,
+                    marmoreEscuro, 1.2
+                );
+            }
+
+            // TOPO QUEBRADO
+            al_draw_filled_triangle(
+                x + 11, y + 4,
+                x + 16, y - 1,
+                x + 21, y + 4,
+                marmoreClaro
+            );
+
+            al_draw_filled_triangle(
+                x + 19, y + 4,
+                x + 25, y,
+                x + 29, y + 4,
+                marmore
+            );
+
+            // FRAGMENTOS NA LATERAL SUPERIOR
+            al_draw_filled_triangle(
+                x + 12, y + 9,
+                x + 7, y + 5,
+                x + 14, y + 15,
+                marmoreEscuro
+            );
+
+            al_draw_filled_triangle(
+                x + 27, y + 11,
+                x + 33, y + 6,
+                x + 26, y + 17,
+                marmoreEscuro
+            );
+
+
+
+            // ESPINHOS DA BASE - GRANDES E VOLTADOS PARA CIMA
+
+            // Espinho inferior esquerdo: inclinado para cima
+            al_draw_filled_triangle(
+                x + 13, y + 26,
+                x - 1, y + 10,
+                x + 18, y + 23,
+                espinho
+            );
+
+            // Espinho superior esquerdo: grande e pontudo
+            al_draw_filled_triangle(
+                x + 14, y + 23,
+                x + 1, y + 3,
+                x + 19, y + 25,
+                espinho
+            );
+
+            // Espinho inferior direito: inclinado para cima
+            al_draw_filled_triangle(
+                x + 27, y + 26,
+                x + 41, y + 10,
+                x + 22, y + 23,
+                espinho
+            );
+
+            // Espinho superior direito: grande e pontudo
+            al_draw_filled_triangle(
+                x + 26, y + 23,
+                x + 39, y + 3,
+                x + 21, y + 25,
+                espinho
+            );
+
+            // Realces das pontas
+            al_draw_line(
+                x + 1, y + 10,
+                x + 13, y + 23,
+                ponta, 1.5
+            );
+
+            al_draw_line(
+                x + 39, y + 10,
+                x + 27, y + 23,
+                ponta, 1.5
+            );
+
+
+
+            // RACHADURA CENTRAL
+            al_draw_line(
+                x + 21, y + 8,
+                x + 18, y + 14,
+                marmoreEscuro, 1
+            );
+
+            al_draw_line(
+                x + 18, y + 14,
+                x + 21, y + 18,
+                marmoreEscuro, 1
             );
         }
+
+
+           
     }
 }

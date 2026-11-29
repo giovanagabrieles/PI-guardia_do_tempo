@@ -242,7 +242,14 @@ void carregar_fase(
 
         
 
-        obstaculos[0] = (obstaculo){ 650, 470, 40, 30 };
+        // OBSTACULOS - GRECIA
+        obstaculos[0] = (obstaculo){ 710, 420, 40, 30 };
+        obstaculos[1] = (obstaculo){ 970, 240, 40, 30 };
+        obstaculos[2] = (obstaculo){ 1240, 400, 40, 30 };
+        obstaculos[3] = (obstaculo){ 1450, 500, 40, 30 };
+        obstaculos[4] = (obstaculo){ 1850, 490, 40, 30 };
+        obstaculos[5] = (obstaculo){ 2110, 400, 40, 30 };
+
 
         *chefeX = 2335;
         *chefeY = 460;
@@ -481,7 +488,7 @@ int main()
     obstaculo obstaculosEgito[6];
 
     // OBSTACULOS DA GRECIA ANTIGA
-    obstaculo obstaculosGrecia[1];
+    obstaculo obstaculosGrecia[6];
 
     // DADOS ATIVOS DA FASE
     objetoInterativo* objetosHistoricos = objetosEgito;
@@ -587,7 +594,7 @@ int main()
 
                 // Ativa os dados da fase 2
                 qtdPlataformas = 20;
-                qtdObstaculos = 1;
+                qtdObstaculos = 6;
 
                 objetosHistoricos = objetosGrecia;
                 plataformas = plataformasGrecia;
@@ -738,7 +745,7 @@ int main()
                                 objetosHistoricos = objetosGrecia;
                                 plataformas = plataformasGrecia;
                                 obstaculos = obstaculosGrecia;
-                                qtdObstaculos = 1;
+                                qtdObstaculos = 6;
 
                                 carregar_fase(
                                     faseAtual,
