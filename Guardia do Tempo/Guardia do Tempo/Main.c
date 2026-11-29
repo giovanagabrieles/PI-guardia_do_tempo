@@ -164,19 +164,19 @@ void carregar_fase(
 
         // FASE 2 - GRECIA ANTIGA
         objetosHistoricos[0] = (objetoInterativo){
-            350, 395, 30, 30,
+            270, 560, 30, 30,
             "Amfora grega",
             "As amforas eram recipientes utilizados pelos gregos antigos para armazenar e transportar produtos como vinho, azeite e alimentos."
         };
 
         objetosHistoricos[1] = (objetoInterativo){
-            1150, 320, 30, 30,
+            1150, 405, 30, 30,
             "Escudo hoplita",
             "Os hoplitas eram soldados da Grecia Antiga. Eles utilizavam escudos grandes e arredondados para se proteger durante as batalhas."
         };
 
         objetosHistoricos[2] = (objetoInterativo){
-            1600, 395, 30, 30,
+            1955, 490, 30, 30,
             "Pergaminho filosofico",
             "A Grecia Antiga foi um importante centro de desenvolvimento da filosofia. Pensadores como Socrates, Platao e Aristoteles refletiram sobre conhecimento, politica e etica."
         };
@@ -303,6 +303,11 @@ int main()
     ALLEGRO_BITMAP* imagemVasoCanopico = NULL;
     ALLEGRO_BITMAP* imagemShaduf = NULL;
 
+    // IMAGENS DOS OBJETOS HISTORICOS DA GRECIA
+    ALLEGRO_BITMAP* imagemAnfora = NULL;
+    ALLEGRO_BITMAP* imagemEscudo = NULL;
+    ALLEGRO_BITMAP* imagemPergaminho = NULL;
+
     trocar_fundo(1, &fundoAtual);
 
     // CARREGA OS OBJETOS HISTORICOS DO EGITO
@@ -312,7 +317,19 @@ int main()
 
     imagemShaduf = al_load_bitmap("assets/egito/objetos/shaduf.png");
 
+
+    // CARREGA OS OBJETOS HISTORICOS DA GRECIA
+    imagemAnfora = al_load_bitmap("assets/grecia/Objetos/anfora.png");
+    imagemEscudo = al_load_bitmap("assets/grecia/Objetos/escudo.png");
+    imagemPergaminho = al_load_bitmap("assets/grecia/Objetos/pergaminho.png");
+
+    if (!imagemAnfora || !imagemEscudo || !imagemPergaminho) {
+        printf("Erro ao carregar uma ou mais imagens dos objetos da Grecia!\n");
+    }
+
    
+
+
     if (!imagemPapiro || !imagemVasoCanopico || !imagemShaduf) {
         printf("Erro ao carregar uma ou mais imagens dos objetos do Egito!\n");
     }
@@ -1516,6 +1533,11 @@ int main()
                         else if (i == 2) {
                             imagemObjeto = imagemShaduf;
                         }
+                    }
+                    else if (faseAtual == 2) {
+                        if (i == 0) imagemObjeto = imagemAnfora;
+                        else if (i == 1) imagemObjeto = imagemEscudo;
+                        else if (i == 2) imagemObjeto = imagemPergaminho;
                     }
 
                     desenhar_objeto_interativo(
