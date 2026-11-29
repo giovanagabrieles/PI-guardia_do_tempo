@@ -85,19 +85,19 @@ void carregar_fase(
         objetosHistoricos[0] = (objetoInterativo){
             770, 545, 30, 30,
             "Papiro com hieroglifos",
-            "Os egipcios desenvolveram um sistema de escrita chamado hieroglifos. Eles utilizavam desenhos e simbolos para representar palavras, sons e ideias. Escreviam em paredes, monumentos e folhas feitas de papiro."
+            "Os egípcios utilizavam os hieróglifos, um sistema de escrita formado por desenhos e símbolos que representavam palavras e sons. Eles registravam essas informações em monumentos e folhas de papiro, produzidas a partir de uma planta encontrada às margens do rio Nilo."
         };
 
         objetosHistoricos[1] = (objetoInterativo){
             1150, 205, 30, 30,
             "Vaso canopico",
-            "Os antigos egipcios acreditavam na vida apos a morte e praticavam a mumificacao. Durante esse processo, determinados orgaos eram retirados e guardados em recipientes especiais chamados vasos canopicos."
+            "Os egípcios acreditavam na vida após a morte e praticavam a mumificação para conservar os corpos.Durante esse processo, alguns órgãos eram retirados e guardados em recipientes especiais chamados vasos canópicos."
         };
 
         objetosHistoricos[2] = (objetoInterativo){
             1525, 425, 30, 30,
             "Miniatura de um shaduf",
-            "O rio Nilo era essencial para o Egito Antigo. Suas cheias deixavam o solo fertil para a agricultura. Os egipcios utilizavam o shaduf para elevar agua e irrigar as plantacoes."
+            "O rio Nilo era essencial para a agricultura egípcia, pois suas cheias fertilizavam o solo. Para levar água até as plantações, os egípcios utilizavam o shaduf, um mecanismo que ajudava a elevar a água do rio."
         };
 
         // PLATAFORMAS DA FASE 1 - EGITO ANTIGO
@@ -166,19 +166,19 @@ void carregar_fase(
         objetosHistoricos[0] = (objetoInterativo){
             350, 395, 30, 30,
             "Amfora grega",
-            "As amforas eram recipientes utilizados pelos gregos antigos para armazenar e transportar produtos como vinho, azeite e alimentos."
+            "As ânforas eram vasos de cerâmica usados pelos gregos para armazenar e transportar produtos como vinho, azeite e alimentos. Eram importantes para o comércio e para o cotidiano da população."
         };
 
         objetosHistoricos[1] = (objetoInterativo){
             1150, 320, 30, 30,
             "Escudo hoplita",
-            "Os hoplitas eram soldados da Grecia Antiga. Eles utilizavam escudos grandes e arredondados para se proteger durante as batalhas."
+            "Os hoplitas eram soldados da Grécia Antiga que utilizavam grandes escudos arredondados para se proteger durante as batalhas. Esses escudos também ajudavam a proteger os companheiros nas formações militares."
         };
 
         objetosHistoricos[2] = (objetoInterativo){
             1600, 395, 30, 30,
             "Pergaminho filosofico",
-            "A Grecia Antiga foi um importante centro de desenvolvimento da filosofia. Pensadores como Socrates, Platao e Aristoteles refletiram sobre conhecimento, politica e etica."
+            "A filosofia foi muito importante na Grécia Antiga. Pensadores como Sócrates, Platão e Aristóteles refletiam sobre temas como conhecimento, justiça e sociedade, influenciando o pensamento até os dias atuais."
         };
         
         // PLATAFORMAS DA FASE 2 - GRECIA ANTIGA
@@ -422,40 +422,41 @@ int main()
     int respostasCorretas[4] = { 1, 2, 0, 1 };
 
 
+
     // PERGUNTAS DA GRECIA ANTIGA
     char perguntasGrecia[4][200] = {
-        "Qual era a cidade grega conhecida pelo desenvolvimento da democracia?",
-        "Quem era o deus grego dos mares?",
-        "Qual era o principal objetivo dos Jogos Olimpicos na Grecia Antiga?",
-        "Quem foi um importante filosofo grego, mestre de Platao?"
+        "Para que serviam as amforas gregas?",
+        "Quais produtos eram armazenados nas anforas?",
+        "Para que os hoplitas utilizavam seus escudos?",
+        "Quais eram importantes filosofos da Grecia Antiga?"
     };
 
-    // ALTERNATIVAS DA GRECIA
+    // ALTERNATIVAS DAS PERGUNTAS DA GRECIA
     char alternativasGrecia[4][3][120] = {
         {
-            "Esparta",
-            "Atenas",
-            "Troia"
+            "Armazenar e transportar produtos",
+            "Proteger soldados nas batalhas",
+            "Realizar competicoes esportivas"
         },
         {
-            "Zeus",
-            "Hades",
-            "Poseidon"
+            "Apenas armas e ferramentas",
+            "Vinho, azeite e alimentos",
+            "Somente roupas e tecidos"
         },
         {
-            "Homenagear os deuses por meio de competicoes",
-            "Escolher os reis das cidades",
-            "Treinar soldados para as guerras"
+            "Transportar agua pelos campos",
+            "Armazenar alimentos",
+            "Proteger-se durante as batalhas"
         },
         {
-            "Aristoteles",
-            "Socrates",
-            "Herodoto"
+            "Socrates, Platao e Aristoteles",
+            "Zeus, Poseidon e Hades",
+            "Homero, Aquiles e Heitor"
         }
     };
 
     // RESPOSTAS CORRETAS DA GRECIA
-    int respostasCorretasGrecia[4] = { 1, 2, 0, 1 };
+    int respostasCorretasGrecia[4] = { 0, 1, 2, 0 };
 
 
     int perguntaAtual = 0;
