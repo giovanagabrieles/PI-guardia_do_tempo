@@ -7,6 +7,8 @@
 #include <allegro5/allegro_font.h>
 #include <allegro5/allegro_ttf.h>
 #include <allegro5/allegro_image.h>
+#include <allegro5/allegro_audio.h>
+#include <allegro5/allegro_acodec.h>
 
 #include "Interface.h"
 #include "Cenario.h"
@@ -17,7 +19,6 @@
 // ESTADOS DO JOGO
 typedef enum {
     MENU,
-    CARREGAR_JOGO,
     GAMEPLAY,
     PAUSA,
     QUESTIONARIO,
@@ -85,19 +86,19 @@ void carregar_fase(
         objetosHistoricos[0] = (objetoInterativo){
             770, 545, 30, 30,
             "Papiro com hieroglifos",
-            "Os egipcios desenvolveram um sistema de escrita chamado hieroglifos. Eles utilizavam desenhos e simbolos para representar palavras, sons e ideias. Escreviam em paredes, monumentos e folhas feitas de papiro."
+            "Os egípcios utilizavam os hieróglifos, um sistema de escrita formado por desenhos e símbolos que representavam palavras e sons. Eles registravam essas informações em monumentos e folhas de papiro, produzidas a partir de uma planta encontrada às margens do rio Nilo."
         };
 
         objetosHistoricos[1] = (objetoInterativo){
             1150, 205, 30, 30,
             "Vaso canopico",
-            "Os antigos egipcios acreditavam na vida apos a morte e praticavam a mumificacao. Durante esse processo, determinados orgaos eram retirados e guardados em recipientes especiais chamados vasos canopicos."
+            "Os egípcios acreditavam na vida após a morte e praticavam a mumificação para conservar os corpos.Durante esse processo, alguns órgãos eram retirados e guardados em recipientes especiais chamados vasos canópicos."
         };
 
         objetosHistoricos[2] = (objetoInterativo){
             1525, 425, 30, 30,
             "Miniatura de um shaduf",
-            "O rio Nilo era essencial para o Egito Antigo. Suas cheias deixavam o solo fertil para a agricultura. Os egipcios utilizavam o shaduf para elevar agua e irrigar as plantacoes."
+            "O rio Nilo era essencial para a agricultura egípcia, pois suas cheias fertilizavam o solo. Para levar água até as plantações, os egípcios utilizavam o shaduf, um mecanismo que ajudava a elevar a água do rio."
         };
 
         // PLATAFORMAS DA FASE 1 - EGITO ANTIGO
@@ -164,36 +165,92 @@ void carregar_fase(
 
         // FASE 2 - GRECIA ANTIGA
         objetosHistoricos[0] = (objetoInterativo){
-            350, 395, 30, 30,
+            270, 560, 30, 30,
             "Amfora grega",
-            "As amforas eram recipientes utilizados pelos gregos antigos para armazenar e transportar produtos como vinho, azeite e alimentos."
+            "As ânforas eram vasos de cerâmica usados pelos gregos para armazenar e transportar produtos como vinho, azeite e alimentos. Eram importantes para o comércio e para o cotidiano da população."
         };
 
         objetosHistoricos[1] = (objetoInterativo){
-            1150, 320, 30, 30,
+            1150, 405, 30, 30,
             "Escudo hoplita",
-            "Os hoplitas eram soldados da Grecia Antiga. Eles utilizavam escudos grandes e arredondados para se proteger durante as batalhas."
+            "Os hoplitas eram soldados da Grécia Antiga que utilizavam grandes escudos arredondados para se proteger durante as batalhas. Esses escudos também ajudavam a proteger os companheiros nas formações militares."
         };
 
         objetosHistoricos[2] = (objetoInterativo){
-            1600, 395, 30, 30,
+            1955, 490, 30, 30,
             "Pergaminho filosofico",
-            "A Grecia Antiga foi um importante centro de desenvolvimento da filosofia. Pensadores como Socrates, Platao e Aristoteles refletiram sobre conhecimento, politica e etica."
+            "A filosofia foi muito importante na Grécia Antiga. Pensadores como Sócrates, Platão e Aristóteles refletiam sobre temas como conhecimento, justiça e sociedade, influenciando o pensamento até os dias atuais."
         };
         
-        plataformas[0] = (plataforma){ 0, 500, 150, 25 };
-        plataformas[1] = (plataforma){ 200, 425, 350, 25 };
-        plataformas[2] = (plataforma){ 500, 500, 300, 35 };
-        plataformas[3] = (plataforma){ 800, 425, 250, 25 };
-        plataformas[4] = (plataforma){ 1100, 350, 300, 25 };
-        plataformas[5] = (plataforma){ 1450, 425, 350, 35 };
-        plataformas[6] = (plataforma){ 1800, 500, 250, 35 };
-        plataformas[7] = (plataforma){ 2050, 425, 250, 25 };
-        plataformas[8] = (plataforma){ 2300, 500, 100, 35 };
+        // PLATAFORMAS DA FASE 2 - GRECIA ANTIGA
+
+
+
+        // INICIO - AREA DE BIFURCACAO
+
+        plataformas[0] = (plataforma){ 0,    340, 190, 25 };
+
+        plataformas[1] = (plataforma){ 190,  410, 170, 25 };
+        plataformas[2] = (plataforma){ 190,  590, 190, 25 };
+
+        plataformas[3] = (plataforma){ 390,  500, 170, 25 };
+
+
+        // ROTA SUPERIOR E REENCONTRO
+
+        plataformas[4] = (plataforma){ 390,  320, 150, 25 };
+        plataformas[5] = (plataforma){ 570,  260, 170, 25 };
+
+        plataformas[6] = (plataforma){ 700,  450, 170, 25 };
+
+
+        // AREA CENTRAL - CAMINHOS CRUZADOS
+
+        plataformas[7] = (plataforma){ 760,  170, 150, 25 };
+        plataformas[8] = (plataforma){ 930,  270, 160, 25 };
+
+        plataformas[9] = (plataforma){ 940,  510, 190, 25 };
+        plataformas[10] = (plataforma){ 1130, 430, 170, 25 };
+
+
+        // SEGUNDA AREA DE EXPLORACAO
+
+        plataformas[11] = (plataforma){ 1160,  230, 150, 25 };
+        plataformas[12] = (plataforma){ 1340,  300, 170, 25 };
+
+        plataformas[13] = (plataforma){ 1370,  530, 190, 25 };
+        plataformas[14] = (plataforma){ 1570,  440, 170, 25 };
+
+
+        // TRECHO FINAL - ROTAS ALTERNATIVAS
+
+        plataformas[15] = (plataforma){ 1600,  220, 150, 25 };
+        plataformas[16] = (plataforma){ 1780,  290, 170, 25 };
+
+        plataformas[17] = (plataforma){ 1800,  520, 190, 25 };
+        plataformas[18] = (plataforma){ 2040,  430, 360, 25 };
+
+
+        plataformas[19] = (plataforma){ 2020,  220, 150, 25 };
+        plataformas[20] = (plataforma){ 2180,  300, 150, 25 };
+
+        plataformas[21] = (plataforma){ 2180,  550, 180, 25 };
+        plataformas[22] = (plataforma){ 2310,  470, 90, 35 };
+
+
+
+
 
         
 
-        obstaculos[0] = (obstaculo){ 650, 470, 40, 30 };
+        // OBSTACULOS - GRECIA
+        obstaculos[0] = (obstaculo){ 710, 420, 40, 30 };
+        obstaculos[1] = (obstaculo){ 970, 240, 40, 30 };
+        obstaculos[2] = (obstaculo){ 1240, 400, 40, 30 };
+        obstaculos[3] = (obstaculo){ 1450, 500, 40, 30 };
+        obstaculos[4] = (obstaculo){ 1850, 490, 40, 30 };
+        obstaculos[5] = (obstaculo){ 2110, 400, 40, 30 };
+
 
         *chefeX = 2335;
         *chefeY = 460;
@@ -226,6 +283,15 @@ void trocar_fundo(int faseAtual, ALLEGRO_BITMAP** fundoAtual) {
 
 int main()
 {
+
+    float volumeMusica = 0.5;
+
+    ALLEGRO_AUDIO_STREAM* musicaMenu = NULL;
+    ALLEGRO_AUDIO_STREAM* musicaEgito = NULL;
+    ALLEGRO_AUDIO_STREAM* musicaGrecia = NULL;
+
+    int musicaAtual = -1;
+
     // INICIALIZACAO DO ALLEGRO
     al_init();
     al_install_keyboard();
@@ -234,6 +300,11 @@ int main()
     al_init_font_addon();
     al_init_ttf_addon();
     al_init_image_addon();
+    al_install_audio();
+    al_init_acodec_addon();
+    al_reserve_samples(10);
+
+    
 
     // JANELA: mantida em 1280 x 720
     ALLEGRO_DISPLAY* display = al_create_display(1280, 720);
@@ -247,6 +318,11 @@ int main()
     ALLEGRO_BITMAP* imagemVasoCanopico = NULL;
     ALLEGRO_BITMAP* imagemShaduf = NULL;
 
+    // IMAGENS DOS OBJETOS HISTORICOS DA GRECIA
+    ALLEGRO_BITMAP* imagemAnfora = NULL;
+    ALLEGRO_BITMAP* imagemEscudo = NULL;
+    ALLEGRO_BITMAP* imagemPergaminho = NULL;
+
     trocar_fundo(1, &fundoAtual);
 
     // CARREGA OS OBJETOS HISTORICOS DO EGITO
@@ -256,7 +332,19 @@ int main()
 
     imagemShaduf = al_load_bitmap("assets/egito/objetos/shaduf.png");
 
+
+    // CARREGA OS OBJETOS HISTORICOS DA GRECIA
+    imagemAnfora = al_load_bitmap("assets/grecia/Objetos/anfora.png");
+    imagemEscudo = al_load_bitmap("assets/grecia/Objetos/escudo.png");
+    imagemPergaminho = al_load_bitmap("assets/grecia/Objetos/pergaminho.png");
+
+    if (!imagemAnfora || !imagemEscudo || !imagemPergaminho) {
+        printf("Erro ao carregar uma ou mais imagens dos objetos da Grecia!\n");
+    }
+
    
+
+
     if (!imagemPapiro || !imagemVasoCanopico || !imagemShaduf) {
         printf("Erro ao carregar uma ou mais imagens dos objetos do Egito!\n");
     }
@@ -366,40 +454,41 @@ int main()
     int respostasCorretas[4] = { 1, 2, 0, 1 };
 
 
+
     // PERGUNTAS DA GRECIA ANTIGA
     char perguntasGrecia[4][200] = {
-        "Qual era a cidade grega conhecida pelo desenvolvimento da democracia?",
-        "Quem era o deus grego dos mares?",
-        "Qual era o principal objetivo dos Jogos Olimpicos na Grecia Antiga?",
-        "Quem foi um importante filosofo grego, mestre de Platao?"
+        "Para que serviam as amforas gregas?",
+        "Quais produtos eram armazenados nas anforas?",
+        "Para que os hoplitas utilizavam seus escudos?",
+        "Quais eram importantes filosofos da Grecia Antiga?"
     };
 
-    // ALTERNATIVAS DA GRECIA
+    // ALTERNATIVAS DAS PERGUNTAS DA GRECIA
     char alternativasGrecia[4][3][120] = {
         {
-            "Esparta",
-            "Atenas",
-            "Troia"
+            "Armazenar e transportar produtos",
+            "Proteger soldados nas batalhas",
+            "Realizar competicoes esportivas"
         },
         {
-            "Zeus",
-            "Hades",
-            "Poseidon"
+            "Apenas armas e ferramentas",
+            "Vinho, azeite e alimentos",
+            "Somente roupas e tecidos"
         },
         {
-            "Homenagear os deuses por meio de competicoes",
-            "Escolher os reis das cidades",
-            "Treinar soldados para as guerras"
+            "Transportar agua pelos campos",
+            "Armazenar alimentos",
+            "Proteger-se durante as batalhas"
         },
         {
-            "Aristoteles",
-            "Socrates",
-            "Herodoto"
+            "Socrates, Platao e Aristoteles",
+            "Zeus, Poseidon e Hades",
+            "Homero, Aquiles e Heitor"
         }
     };
 
     // RESPOSTAS CORRETAS DA GRECIA
-    int respostasCorretasGrecia[4] = { 1, 2, 0, 1 };
+    int respostasCorretasGrecia[4] = { 0, 1, 2, 0 };
 
 
     int perguntaAtual = 0;
@@ -424,7 +513,7 @@ int main()
     plataforma plataformasEgito[20];
 
     // PLATAFORMAS DA GRECIA ANTIGA
-    plataforma plataformasGrecia[15];
+    plataforma plataformasGrecia[23];
 
     int qtdPlataformas = 20;
 
@@ -432,7 +521,7 @@ int main()
     obstaculo obstaculosEgito[6];
 
     // OBSTACULOS DA GRECIA ANTIGA
-    obstaculo obstaculosGrecia[1];
+    obstaculo obstaculosGrecia[6];
 
     // DADOS ATIVOS DA FASE
     objetoInterativo* objetosHistoricos = objetosEgito;
@@ -516,6 +605,89 @@ int main()
 
         // TECLAS: pulo, pausa e retorno ao menu
         if (evento.type == ALLEGRO_EVENT_KEY_DOWN) {
+
+
+
+
+            // ATALHO PROVISORIO DE TESTE - FASE 2
+            if (evento.keyboard.keycode == ALLEGRO_KEY_F2) {
+
+                // Seleciona a Grecia
+                faseAtual = 2;
+
+                // Reinicia os dados da partida para o teste
+                posicaoX = 50;
+                posicaoY = 300;
+                velocidadeVertical = 0;
+                cameraX = 0;
+
+                vidas = 5;
+                pontuacao = 0;
+                fragmentosTemporais = 0;
+
+                // Ativa os dados da fase 2
+                qtdPlataformas = 20;
+                qtdObstaculos = 6;
+
+                objetosHistoricos = objetosGrecia;
+                plataformas = plataformasGrecia;
+                obstaculos = obstaculosGrecia;
+
+                // Carrega cenário, objetos e chefe da Grécia
+                carregar_fase(
+                    faseAtual,
+                    objetosHistoricos,
+                    plataformas,
+                    obstaculos,
+                    &chefeX,
+                    &chefeY,
+                    &larguraCenario
+                );
+
+                // Troca o fundo
+                trocar_fundo(faseAtual, &fundoAtual);
+
+                // Reinicia os objetos históricos
+                for (int i = 0; i < 3; i++) {
+                    objetosEncontrados[i] = false;
+                }
+
+                // Reinicia os obstáculos
+                for (int i = 0; i < 6; i++) {
+                    obstaculosSuperados[i] = false;
+                }
+
+                // Reinicia o estado do chefe
+                chefeDesbloqueado = false;
+                pertoDoChefe = false;
+                mostrarDialogoChefe = false;
+
+                // Reinicia os ataques
+                tempoAtaqueChefe = 0;
+
+                for (int i = 0; i < MAX_ATAQUES_CHEFE; i++) {
+                    ataquesChefe[i].ativo = false;
+                }
+
+                // Reinicia controles e interações
+                invulneravel = false;
+                tempoInvulneravel = 0;
+                personagemVisivel = true;
+                derrota = false;
+                estaNoChao = false;
+
+                mostrarInformacao = false;
+                pertoDoObjeto = false;
+                objetoAtual = -1;
+                perguntaAtual = 0;
+
+                // Entra diretamente na gameplay
+                estado = GAMEPLAY;
+            }
+
+
+
+
             if (estado == GAMEPLAY) {
                 if ((evento.keyboard.keycode == ALLEGRO_KEY_SPACE ||
                     evento.keyboard.keycode == ALLEGRO_KEY_UP ||
@@ -598,7 +770,7 @@ int main()
 
                                 // AVANCA DO EGITO PARA A GRECIA
                                 faseAtual = 2;
-                                qtdPlataformas = 9;
+                                qtdPlataformas = 20;
                                 // TROCA O FUNDO DO EGITO PELO FUNDO DA GRECIA
                                 trocar_fundo(faseAtual, &fundoAtual);
 
@@ -606,7 +778,7 @@ int main()
                                 objetosHistoricos = objetosGrecia;
                                 plataformas = plataformasGrecia;
                                 obstaculos = obstaculosGrecia;
-                                qtdObstaculos = 1;
+                                qtdObstaculos = 6;
 
                                 carregar_fase(
                                     faseAtual,
@@ -696,47 +868,53 @@ int main()
                 }
         }
 
+
         // CLIQUES DOS BOTOES
         if (evento.type == ALLEGRO_EVENT_MOUSE_BUTTON_DOWN) {
             int mx = evento.mouse.x;
             int my = evento.mouse.y;
 
             if (estado == MENU) {
-                if (clicou_botao(mx, my, botaoX, 250, botaoLargura, botaoAltura)) {
+
+                if (clicou_botao(mx, my, botaoX, 430, botaoLargura / 2, 45)) {
+                    volumeMusica -= 0.1;
+                    if (volumeMusica < 0.0)
+                        volumeMusica = 0.0;
+                }
+                else if (clicou_botao(mx, my, botaoX + botaoLargura / 2, 430, botaoLargura / 2, 45)) {
+                    volumeMusica += 0.1;
+                    if (volumeMusica > 1.0)
+                        volumeMusica = 1.0;
+                }
+                else if (clicou_botao(mx, my, botaoX, 250, botaoLargura, botaoAltura)) {
                     REINICIAR_PARTIDA();
                     estado = GAMEPLAY;
                 }
                 else if (clicou_botao(mx, my, botaoX, 340, botaoLargura, botaoAltura)) {
-                    estado = CARREGAR_JOGO;
-                }
-                else if (clicou_botao(mx, my, botaoX, 430, botaoLargura, botaoAltura)) {
                     jogoEmExecucao = false;
                 }
             }
-            else if (estado == CARREGAR_JOGO) {
-                if (clicou_botao(mx, my, botaoX, 250, botaoLargura, botaoAltura)) {
-                    // Ainda nao existe salvamento; inicia uma partida demonstrativa.
-                    REINICIAR_PARTIDA();
-                    estado = GAMEPLAY;
-                }
-                else if (clicou_botao(mx, my, botaoX, 340, botaoLargura, botaoAltura)) {
-                    printf("Ainda nao ha um segundo jogo salvo.\n");
-                }
-                else if (clicou_botao(mx, my, botaoX, 430, botaoLargura, botaoAltura)) {
-                    estado = MENU;
-                }
-            }
+
             else if (estado == PAUSA) {
-                if (clicou_botao(mx, my, botaoX, 300, botaoLargura, botaoAltura))
 
+                if (clicou_botao(mx, my, botaoX, 480, botaoLargura / 2, 45)) {
+                    volumeMusica -= 0.1;
+                    if (volumeMusica < 0.0)
+                        volumeMusica = 0.0;
+                }
+                else if (clicou_botao(mx, my, botaoX + botaoLargura / 2, 480, botaoLargura / 2, 45)) {
+                    volumeMusica += 0.1;
+                    if (volumeMusica > 1.0)
+                        volumeMusica = 1.0;
+                }
+                else if (clicou_botao(mx, my, botaoX, 300, botaoLargura, botaoAltura)) {
                     estado = GAMEPLAY;
-                else if (clicou_botao(mx, my, botaoX, 390, botaoLargura, botaoAltura))
+                }
+                else if (clicou_botao(mx, my, botaoX, 390, botaoLargura, botaoAltura)) {
                     estado = MENU;
+                }
             }
-            
 
-
-            // CLIQUES DA TELA DE DERROTA
             else if (estado == DERROTA) {
                 if (clicou_botao(mx, my, botaoX, 350, botaoLargura, botaoAltura)) {
                     REINICIAR_PARTIDA();
@@ -747,7 +925,6 @@ int main()
                 }
             }
 
-            // CLIQUES DAS TELAS DE VITORIA E JORNADA INCOMPLETA
             else if (estado == VITORIA || estado == JORNADA_INCOMPLETA) {
                 if (clicou_botao(mx, my, botaoX, 500, botaoLargura, botaoAltura)) {
                     REINICIAR_PARTIDA();
@@ -758,6 +935,7 @@ int main()
                 }
             }
         }
+
 
         // ATUALIZACAO DA GAMEPLAY: roda somente durante a partida
         if (evento.type == ALLEGRO_EVENT_TIMER && estado == GAMEPLAY) {
@@ -1022,16 +1200,21 @@ int main()
         if (redesenhar && al_is_event_queue_empty(fila)) {
             redesenhar = false;
 
-            // MENU E CARREGAMENTO
-            if (estado == MENU || estado == CARREGAR_JOGO) {
+            // MENU INICIAL
+            if (estado == MENU) {
                 al_clear_to_color(al_map_rgb(190, 150, 210));
 
-                if (estado == MENU) {
-                    desenhar_tela_menu(titulo, fonte, botaoX, botaoLargura, botaoAltura);
-                }
-                else {
-                    desenhar_tela_carregar_jogo(titulo, fonte, botaoX, botaoLargura, botaoAltura);
-                }
+                desenhar_tela_menu(titulo, fonte, botaoX, botaoLargura, botaoAltura);
+
+                // CONTROLE DE VOLUME DO MENU
+                al_draw_textf(
+                    fonte,
+                    al_map_rgb(255, 255, 255),
+                    640, 415,
+                    ALLEGRO_ALIGN_CENTER,
+                    "Volume: %.0f%%",
+                    volumeMusica * 100
+                );
             }
 
             // QUESTIONARIO
@@ -1378,6 +1561,11 @@ int main()
                             imagemObjeto = imagemShaduf;
                         }
                     }
+                    else if (faseAtual == 2) {
+                        if (i == 0) imagemObjeto = imagemAnfora;
+                        else if (i == 1) imagemObjeto = imagemEscudo;
+                        else if (i == 2) imagemObjeto = imagemPergaminho;
+                    }
 
                     desenhar_objeto_interativo(
                         objetosHistoricos[i],
@@ -1466,7 +1654,18 @@ int main()
 
                 if (estado == PAUSA) {
                     desenhar_tela_pausa(titulo, fonte, botaoX, botaoLargura, botaoAltura);
+
+                    // CONTROLE DE VOLUME DA PAUSA
+                    al_draw_textf(
+                        fonte,
+                        al_map_rgb(255, 255, 255),
+                        640, 465,
+                        ALLEGRO_ALIGN_CENTER,
+                        "Volume: %.0f%%",
+                        volumeMusica * 100
+                    );
                 }
+
                 else if (estado == DERROTA) {
                     desenhar_tela_derrota(titulo, fonte, botaoX, botaoLargura, botaoAltura);
                 }
@@ -1485,6 +1684,92 @@ int main()
                     );
                 }
             }
+            // Escolhe a música de acordo com a tela e a fase
+            int musicaDesejada = -1;
+
+            if (estado == MENU) {
+                musicaDesejada = 0;
+            }
+            else if (faseAtual == 1) {
+                musicaDesejada = 1;
+            }
+            else if (faseAtual == 2) {
+                musicaDesejada = 2;
+            }
+
+            // Troca a música somente quando necessário
+            if (musicaDesejada != musicaAtual) {
+
+                // Para e libera a música anterior
+                if (musicaMenu != NULL) {
+                    al_set_audio_stream_playing(musicaMenu, false);
+                    al_detach_audio_stream(musicaMenu);
+                    al_destroy_audio_stream(musicaMenu);
+                    musicaMenu = NULL;
+                }
+
+                if (musicaEgito != NULL) {
+                    al_set_audio_stream_playing(musicaEgito, false);
+                    al_detach_audio_stream(musicaEgito);
+                    al_destroy_audio_stream(musicaEgito);
+                    musicaEgito = NULL;
+                }
+
+                if (musicaGrecia != NULL) {
+                    al_set_audio_stream_playing(musicaGrecia, false);
+                    al_detach_audio_stream(musicaGrecia);
+                    al_destroy_audio_stream(musicaGrecia);
+                    musicaGrecia = NULL;
+                }
+
+                // Carrega a música escolhida
+                if (musicaDesejada == 0) {
+                    musicaMenu = al_load_audio_stream("assets/sons/musica_menu.mp3", 4, 2048);
+
+                    if (musicaMenu != NULL) {
+                        al_set_audio_stream_playmode(musicaMenu, ALLEGRO_PLAYMODE_LOOP);
+                        al_attach_audio_stream_to_mixer(musicaMenu, al_get_default_mixer());
+                        al_set_audio_stream_gain(musicaMenu, volumeMusica);
+                        al_set_audio_stream_playing(musicaMenu, true);
+                    }
+                }
+                else if (musicaDesejada == 1) {
+                    musicaEgito = al_load_audio_stream("assets/sons/musica_egito.mp3", 4, 2048);
+
+                    if (musicaEgito != NULL) {
+                        al_set_audio_stream_playmode(musicaEgito, ALLEGRO_PLAYMODE_LOOP);
+                        al_attach_audio_stream_to_mixer(musicaEgito, al_get_default_mixer());
+                        al_set_audio_stream_gain(musicaEgito, volumeMusica);
+                        al_set_audio_stream_playing(musicaEgito, true);
+                    }
+                }
+                else if (musicaDesejada == 2) {
+                    musicaGrecia = al_load_audio_stream("assets/sons/musica_grecia.mp3", 4, 2048);
+
+                    if (musicaGrecia != NULL) {
+                        al_set_audio_stream_playmode(musicaGrecia, ALLEGRO_PLAYMODE_LOOP);
+                        al_attach_audio_stream_to_mixer(musicaGrecia, al_get_default_mixer());
+                        al_set_audio_stream_gain(musicaGrecia, volumeMusica);
+                        al_set_audio_stream_playing(musicaGrecia, true);
+                    }
+                }
+
+                musicaAtual = musicaDesejada;
+            }
+
+            // Atualiza o volume da música atual
+            if (musicaMenu != NULL) {
+                al_set_audio_stream_gain(musicaMenu, volumeMusica);
+            }
+
+            if (musicaEgito != NULL) {
+                al_set_audio_stream_gain(musicaEgito, volumeMusica);
+            }
+
+            if (musicaGrecia != NULL) {
+                al_set_audio_stream_gain(musicaGrecia, volumeMusica);
+            }
+
 
             al_flip_display();
         }

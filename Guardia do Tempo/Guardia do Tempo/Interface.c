@@ -14,6 +14,19 @@ void desenhar_botao(float x, float y, float largura, float altura,
         ALLEGRO_ALIGN_CENTER, texto);
 }
 
+// DESENHA OS BOTOES CIRCULARES DE VOLUME
+void desenhar_botao_volume(float centroX, float centroY,
+    float raio, const char texto[],
+    ALLEGRO_FONT* fonte, ALLEGRO_COLOR cor)
+{
+    al_draw_filled_circle(centroX, centroY, raio, cor);
+
+    al_draw_text(fonte, al_map_rgb(255, 255, 255),
+        centroX,
+        centroY - al_get_font_line_height(fonte) / 2,
+        ALLEGRO_ALIGN_CENTER, texto);
+}
+
 // VERIFICA SE O CLIQUE ACONTECEU DENTRO DO BOTAO
 bool clicou_botao(int mx, int my, float x, float y,
     float largura, float altura)
@@ -26,6 +39,7 @@ bool clicou_botao(int mx, int my, float x, float y,
 void desenhar_tela_menu(ALLEGRO_FONT* titulo,
     ALLEGRO_FONT* fonte, float botaoX,
     float botaoLargura, float botaoAltura)
+
 {
     al_draw_text(titulo, al_map_rgb(0, 0, 255),
         640, 120, ALLEGRO_ALIGN_CENTER, "GUARDIA DO TEMPO");
@@ -34,28 +48,14 @@ void desenhar_tela_menu(ALLEGRO_FONT* titulo,
         "NOVO JOGO", fonte, al_map_rgb(0, 0, 255));
 
     desenhar_botao(botaoX, 340, botaoLargura, botaoAltura,
-        "CARREGAR JOGO", fonte, al_map_rgb(0, 0, 255));
-
-    desenhar_botao(botaoX, 430, botaoLargura, botaoAltura,
         "SAIR", fonte, al_map_rgb(0, 0, 255));
-}
 
-// DESENHA A TELA DE CARREGAR JOGO
-void desenhar_tela_carregar_jogo(ALLEGRO_FONT* titulo,
-    ALLEGRO_FONT* fonte, float botaoX,
-    float botaoLargura, float botaoAltura)
-{
-    al_draw_text(titulo, al_map_rgb(0, 0, 255),
-        640, 150, ALLEGRO_ALIGN_CENTER, "CARREGAR JOGO");
+    // CONTROLES DE VOLUME
+    desenhar_botao_volume(botaoX + botaoLargura / 4,
+        452.5, 22.5, "-", fonte, al_map_rgb(180, 50, 50));
 
-    desenhar_botao(botaoX, 250, botaoLargura, botaoAltura,
-        "JOGO 01", fonte, al_map_rgb(0, 0, 255));
-
-    desenhar_botao(botaoX, 340, botaoLargura, botaoAltura,
-        "JOGO 02", fonte, al_map_rgb(0, 0, 255));
-
-    desenhar_botao(botaoX, 430, botaoLargura, botaoAltura,
-        "VOLTAR", fonte, al_map_rgb(0, 0, 255));
+    desenhar_botao_volume(botaoX + 3 * botaoLargura / 4,
+        452.5, 22.5, "+", fonte, al_map_rgb(50, 150, 50));
 }
 
 // DESENHA A TELA DE PAUSA
@@ -74,6 +74,13 @@ void desenhar_tela_pausa(ALLEGRO_FONT* titulo,
 
     desenhar_botao(botaoX, 390, botaoLargura, botaoAltura,
         "MENU PRINCIPAL", fonte, al_map_rgb(0, 0, 255));
+
+    // CONTROLES DE VOLUME
+    desenhar_botao_volume(botaoX + botaoLargura / 4,
+        502.5, 22.5, "-", fonte, al_map_rgb(180, 50, 50));
+
+    desenhar_botao_volume(botaoX + 3 * botaoLargura / 4,
+        502.5, 22.5, "+", fonte, al_map_rgb(50, 150, 50));
 }
 
 // DESENHA A TELA DE DERROTA
