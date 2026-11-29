@@ -7,6 +7,8 @@
 #include <allegro5/allegro_font.h>
 #include <allegro5/allegro_ttf.h>
 #include <allegro5/allegro_image.h>
+#include <allegro5/allegro_audio.h>
+#include <allegro5/allegro_acodec.h>
 
 #include "Interface.h"
 #include "Cenario.h"
@@ -281,6 +283,15 @@ void trocar_fundo(int faseAtual, ALLEGRO_BITMAP** fundoAtual) {
 
 int main()
 {
+
+    float volumeMusica = 0.5;
+
+    ALLEGRO_AUDIO_STREAM* musicaMenu = NULL;
+    ALLEGRO_AUDIO_STREAM* musicaEgito = NULL;
+    ALLEGRO_AUDIO_STREAM* musicaGrecia = NULL;
+
+    int musicaAtual = -1;
+
     // INICIALIZACAO DO ALLEGRO
     al_init();
     al_install_keyboard();
@@ -289,6 +300,11 @@ int main()
     al_init_font_addon();
     al_init_ttf_addon();
     al_init_image_addon();
+    al_install_audio();
+    al_init_acodec_addon();
+    al_reserve_samples(10);
+
+    
 
     // JANELA: mantida em 1280 x 720
     ALLEGRO_DISPLAY* display = al_create_display(1280, 720);
@@ -835,13 +851,25 @@ int main()
                 }
         }
 
+
         // CLIQUES DOS BOTOES
         if (evento.type == ALLEGRO_EVENT_MOUSE_BUTTON_DOWN) {
             int mx = evento.mouse.x;
             int my = evento.mouse.y;
 
             if (estado == MENU) {
-                if (clicou_botao(mx, my, botaoX, 250, botaoLargura, botaoAltura)) {
+
+                if (clicou_botao(mx, my, botaoX, 430, botaoLargura / 2, 45)) {
+                    volumeMusica -= 0.1;
+                    if (volumeMusica < 0.0)
+                        volumeMusica = 0.0;
+                }
+                else if (clicou_botao(mx, my, botaoX + botaoLargura / 2, 430, botaoLargura / 2, 45)) {
+                    volumeMusica += 0.1;
+                    if (volumeMusica > 1.0)
+                        volumeMusica = 1.0;
+                }
+                else if (clicou_botao(mx, my, botaoX, 250, botaoLargura, botaoAltura)) {
                     REINICIAR_PARTIDA();
                     estado = GAMEPLAY;
                 }
@@ -849,17 +877,27 @@ int main()
                     jogoEmExecucao = false;
                 }
             }
+
             else if (estado == PAUSA) {
-                if (clicou_botao(mx, my, botaoX, 300, botaoLargura, botaoAltura))
 
+                if (clicou_botao(mx, my, botaoX, 480, botaoLargura / 2, 45)) {
+                    volumeMusica -= 0.1;
+                    if (volumeMusica < 0.0)
+                        volumeMusica = 0.0;
+                }
+                else if (clicou_botao(mx, my, botaoX + botaoLargura / 2, 480, botaoLargura / 2, 45)) {
+                    volumeMusica += 0.1;
+                    if (volumeMusica > 1.0)
+                        volumeMusica = 1.0;
+                }
+                else if (clicou_botao(mx, my, botaoX, 300, botaoLargura, botaoAltura)) {
                     estado = GAMEPLAY;
-                else if (clicou_botao(mx, my, botaoX, 390, botaoLargura, botaoAltura))
+                }
+                else if (clicou_botao(mx, my, botaoX, 390, botaoLargura, botaoAltura)) {
                     estado = MENU;
+                }
             }
-            
 
-
-            // CLIQUES DA TELA DE DERROTA
             else if (estado == DERROTA) {
                 if (clicou_botao(mx, my, botaoX, 350, botaoLargura, botaoAltura)) {
                     REINICIAR_PARTIDA();
@@ -870,7 +908,6 @@ int main()
                 }
             }
 
-            // CLIQUES DAS TELAS DE VITORIA E JORNADA INCOMPLETA
             else if (estado == VITORIA || estado == JORNADA_INCOMPLETA) {
                 if (clicou_botao(mx, my, botaoX, 500, botaoLargura, botaoAltura)) {
                     REINICIAR_PARTIDA();
@@ -881,6 +918,7 @@ int main()
                 }
             }
         }
+
 
         // ATUALIZACAO DA GAMEPLAY: roda somente durante a partida
         if (evento.type == ALLEGRO_EVENT_TIMER && estado == GAMEPLAY) {
@@ -1150,6 +1188,16 @@ int main()
                 al_clear_to_color(al_map_rgb(190, 150, 210));
 
                 desenhar_tela_menu(titulo, fonte, botaoX, botaoLargura, botaoAltura);
+
+                // CONTROLE DE VOLUME DO MENU
+                al_draw_textf(
+                    fonte,
+                    al_map_rgb(255, 255, 255),
+                    640, 415,
+                    ALLEGRO_ALIGN_CENTER,
+                    "Volume: %.0f%%",
+                    volumeMusica * 100
+                );
             }
 
             // QUESTIONARIO
@@ -1584,7 +1632,18 @@ int main()
 
                 if (estado == PAUSA) {
                     desenhar_tela_pausa(titulo, fonte, botaoX, botaoLargura, botaoAltura);
+
+                    // CONTROLE DE VOLUME DA PAUSA
+                    al_draw_textf(
+                        fonte,
+                        al_map_rgb(255, 255, 255),
+                        640, 465,
+                        ALLEGRO_ALIGN_CENTER,
+                        "Volume: %.0f%%",
+                        volumeMusica * 100
+                    );
                 }
+
                 else if (estado == DERROTA) {
                     desenhar_tela_derrota(titulo, fonte, botaoX, botaoLargura, botaoAltura);
                 }
@@ -1603,6 +1662,92 @@ int main()
                     );
                 }
             }
+            // Escolhe a música de acordo com a tela e a fase
+            int musicaDesejada = -1;
+
+            if (estado == MENU) {
+                musicaDesejada = 0;
+            }
+            else if (faseAtual == 1) {
+                musicaDesejada = 1;
+            }
+            else if (faseAtual == 2) {
+                musicaDesejada = 2;
+            }
+
+            // Troca a música somente quando necessário
+            if (musicaDesejada != musicaAtual) {
+
+                // Para e libera a música anterior
+                if (musicaMenu != NULL) {
+                    al_set_audio_stream_playing(musicaMenu, false);
+                    al_detach_audio_stream(musicaMenu);
+                    al_destroy_audio_stream(musicaMenu);
+                    musicaMenu = NULL;
+                }
+
+                if (musicaEgito != NULL) {
+                    al_set_audio_stream_playing(musicaEgito, false);
+                    al_detach_audio_stream(musicaEgito);
+                    al_destroy_audio_stream(musicaEgito);
+                    musicaEgito = NULL;
+                }
+
+                if (musicaGrecia != NULL) {
+                    al_set_audio_stream_playing(musicaGrecia, false);
+                    al_detach_audio_stream(musicaGrecia);
+                    al_destroy_audio_stream(musicaGrecia);
+                    musicaGrecia = NULL;
+                }
+
+                // Carrega a música escolhida
+                if (musicaDesejada == 0) {
+                    musicaMenu = al_load_audio_stream("assets/sons/musica_menu.mp3", 4, 2048);
+
+                    if (musicaMenu != NULL) {
+                        al_set_audio_stream_playmode(musicaMenu, ALLEGRO_PLAYMODE_LOOP);
+                        al_attach_audio_stream_to_mixer(musicaMenu, al_get_default_mixer());
+                        al_set_audio_stream_gain(musicaMenu, volumeMusica);
+                        al_set_audio_stream_playing(musicaMenu, true);
+                    }
+                }
+                else if (musicaDesejada == 1) {
+                    musicaEgito = al_load_audio_stream("assets/sons/musica_egito.mp3", 4, 2048);
+
+                    if (musicaEgito != NULL) {
+                        al_set_audio_stream_playmode(musicaEgito, ALLEGRO_PLAYMODE_LOOP);
+                        al_attach_audio_stream_to_mixer(musicaEgito, al_get_default_mixer());
+                        al_set_audio_stream_gain(musicaEgito, volumeMusica);
+                        al_set_audio_stream_playing(musicaEgito, true);
+                    }
+                }
+                else if (musicaDesejada == 2) {
+                    musicaGrecia = al_load_audio_stream("assets/sons/musica_grecia.mp3", 4, 2048);
+
+                    if (musicaGrecia != NULL) {
+                        al_set_audio_stream_playmode(musicaGrecia, ALLEGRO_PLAYMODE_LOOP);
+                        al_attach_audio_stream_to_mixer(musicaGrecia, al_get_default_mixer());
+                        al_set_audio_stream_gain(musicaGrecia, volumeMusica);
+                        al_set_audio_stream_playing(musicaGrecia, true);
+                    }
+                }
+
+                musicaAtual = musicaDesejada;
+            }
+
+            // Atualiza o volume da música atual
+            if (musicaMenu != NULL) {
+                al_set_audio_stream_gain(musicaMenu, volumeMusica);
+            }
+
+            if (musicaEgito != NULL) {
+                al_set_audio_stream_gain(musicaEgito, volumeMusica);
+            }
+
+            if (musicaGrecia != NULL) {
+                al_set_audio_stream_gain(musicaGrecia, volumeMusica);
+            }
+
 
             al_flip_display();
         }
