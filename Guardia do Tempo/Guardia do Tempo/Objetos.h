@@ -15,7 +15,8 @@ typedef struct {
 // FUNCOES DE DESENHO
 void desenhar_objeto_interativo(objetoInterativo objeto,
     float cameraX, bool pertoDoObjeto, bool objetoEncontrado,
-    ALLEGRO_FONT* fonte, int faseAtual);
+    ALLEGRO_FONT* fonte, int faseAtual,
+    ALLEGRO_BITMAP* imagemObjeto);
 
 void desenhar_caixa_informacao(objetoInterativo objeto,
     ALLEGRO_FONT* fonte, bool mostrarInformacao, int faseAtual);

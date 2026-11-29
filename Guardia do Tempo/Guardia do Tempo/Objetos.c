@@ -1,30 +1,92 @@
 #include "Objetos.h"
 #include <allegro5/allegro_primitives.h>
+#include <math.h>
 
 
 // Desenha o objeto interativo no cenario
 void desenhar_objeto_interativo(objetoInterativo objeto,
     float cameraX, bool pertoDoObjeto, bool objetoEncontrado,
-    ALLEGRO_FONT* fonte, int faseAtual)
+    ALLEGRO_FONT* fonte, int faseAtual, ALLEGRO_BITMAP* imagemObjeto)
 {
     ALLEGRO_COLOR corObjeto;
 
-    // Define a cor conforme o estado e a fase
-    if (objetoEncontrado) {
-        corObjeto = al_map_rgb(120, 120, 120); // Cinza
-    }
-    else if (faseAtual == 1) {
-        corObjeto = al_map_rgb(245, 211, 77); // Dourado - Egito
-    }
-    else {
-        corObjeto = al_map_rgb(160, 82, 45); // Terracota - Grecia
+
+    // Desenha a imagem do objeto histórico
+    if (imagemObjeto != NULL) {
+
+        float larguraOriginal = al_get_bitmap_width(imagemObjeto);
+        float alturaOriginal = al_get_bitmap_height(imagemObjeto);
+
+        // Mantém a proporção e limita o tamanho visual a 70x70
+        float escala = 60.0f / fmaxf(larguraOriginal, alturaOriginal);
+
+        float larguraImagem = larguraOriginal * escala;
+        float alturaImagem = alturaOriginal * escala;
+
+        // Centraliza a imagem sobre a área de colisão
+        float desenhoX = objeto.x - cameraX +
+            (objeto.largura - larguraImagem) / 2.0f;
+
+        float desenhoY = objeto.y + objeto.altura - alturaImagem;
+
+
+
+
+        // Brilho dourado discreto antes da coleta
+        if (!objetoEncontrado) {
+
+            ALLEGRO_COLOR brilho = al_map_rgba(255, 215, 140, 10);
+
+            // Uma única camada ao redor da silhueta
+            for (int i = -1; i <= 1; i++) {
+                for (int j = -1; j <= 1; j++) {
+
+                    if (i == 0 && j == 0)
+                        continue;
+
+                    al_draw_tinted_scaled_bitmap(
+                        imagemObjeto,
+                        brilho,
+                        0, 0,
+                        larguraOriginal, alturaOriginal,
+                        desenhoX + i * 2.5f,
+                        desenhoY + j * 2.5f,
+                        larguraImagem,
+                        alturaImagem,
+                        0
+                    );
+                }
+            }
+        }
+
+
+
+        // Desenha a imagem principal
+        ALLEGRO_COLOR corImagem;
+
+        if (objetoEncontrado) {
+            // Objeto coletado: fica parcialmente transparente
+            corImagem = al_map_rgba(255, 255, 255, 140);
+        }
+        else {
+            // Objeto ainda não coletado: aparência normal
+            corImagem = al_map_rgba(255, 255, 255, 255);
+        }
+
+        al_draw_tinted_scaled_bitmap(
+            imagemObjeto,
+            corImagem,
+            0, 0,
+            larguraOriginal, alturaOriginal,
+            desenhoX,
+            desenhoY,
+            larguraImagem,
+            alturaImagem,
+            0
+        );
     }
 
-    al_draw_filled_rectangle(
-        objeto.x - cameraX, objeto.y,
-        objeto.x + objeto.largura - cameraX,
-        objeto.y + objeto.altura,
-        corObjeto);
+
 
     if (pertoDoObjeto && !objetoEncontrado) {
         al_draw_text(

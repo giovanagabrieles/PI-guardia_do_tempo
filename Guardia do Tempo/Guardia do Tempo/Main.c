@@ -83,34 +83,78 @@ void carregar_fase(
 
         // FASE 1 - EGITO ANTIGO
         objetosHistoricos[0] = (objetoInterativo){
-            350, 395, 30, 30,
+            770, 545, 30, 30,
             "Papiro com hieroglifos",
             "Os egipcios desenvolveram um sistema de escrita chamado hieroglifos. Eles utilizavam desenhos e simbolos para representar palavras, sons e ideias. Escreviam em paredes, monumentos e folhas feitas de papiro."
         };
 
         objetosHistoricos[1] = (objetoInterativo){
-            1150, 320, 30, 30,
+            1150, 205, 30, 30,
             "Vaso canopico",
             "Os antigos egipcios acreditavam na vida apos a morte e praticavam a mumificacao. Durante esse processo, determinados orgaos eram retirados e guardados em recipientes especiais chamados vasos canopicos."
         };
 
         objetosHistoricos[2] = (objetoInterativo){
-            1600, 395, 30, 30,
+            1525, 425, 30, 30,
             "Miniatura de um shaduf",
             "O rio Nilo era essencial para o Egito Antigo. Suas cheias deixavam o solo fertil para a agricultura. Os egipcios utilizavam o shaduf para elevar agua e irrigar as plantacoes."
         };
 
-        plataformas[0] = (plataforma){ 0, 500, 150, 25 };
-        plataformas[1] = (plataforma){ 200, 425, 350, 25 };
-        plataformas[2] = (plataforma){ 500, 500, 300, 35 };
-        plataformas[3] = (plataforma){ 800, 425, 250, 25 };
-        plataformas[4] = (plataforma){ 1100, 350, 300, 25 };
-        plataformas[5] = (plataforma){ 1450, 425, 350, 35 };
-        plataformas[6] = (plataforma){ 1800, 500, 250, 35 };
-        plataformas[7] = (plataforma){ 2050, 425, 250, 25 };
-        plataformas[8] = (plataforma){ 2300, 500, 100, 35 };
+        // PLATAFORMAS DA FASE 1 - EGITO ANTIGO
 
-        obstaculos[0] = (obstaculo){ 650, 470, 40, 30 };
+        plataformas[0] = (plataforma){ 0,    520, 190, 25 };
+
+        plataformas[1] = (plataforma){ 170,  430, 190, 25 };
+        plataformas[2] = (plataforma){ 170,  610, 190, 25 };
+
+        plataformas[3] = (plataforma){ 350,  520, 190, 25 };
+
+        plataformas[4] = (plataforma){ 450,  340, 190, 25 };
+        plataformas[5] = (plataforma){ 690,  250, 190, 25 };
+        plataformas[6] = (plataforma){ 690,  580, 190, 25 };
+
+        plataformas[7] = (plataforma){ 860,  490, 190, 25 };
+        plataformas[8] = (plataforma){ 1030, 400, 190, 25 };
+        plataformas[9] = (plataforma){ 1200, 550, 190, 25 };
+
+        plataformas[10] = (plataforma){ 1370, 460, 190, 25 };
+        plataformas[11] = (plataforma){ 1540, 370, 190, 25 };
+        plataformas[12] = (plataforma){ 1710, 460, 190, 25 };
+        plataformas[13] = (plataforma){ 1880, 570, 190, 25 };
+
+        plataformas[14] = (plataforma){ 2050, 480, 300, 35 };
+
+
+        // Plataformas adicionais: rotas alternativas elevadas
+
+        plataformas[15] = (plataforma){ 900,  170, 150, 25 };
+        plataformas[16] = (plataforma){ 1100, 240, 150, 25 };
+        plataformas[17] = (plataforma){ 1300, 320, 150, 25 };
+
+        plataformas[18] = (plataforma){ 1740, 290, 150, 25 };
+        plataformas[19] = (plataforma){ 1950, 390, 150, 25 };
+        
+        
+        // OBSTACULOS DA FASE 1 - EGITO ANTIGO
+
+        // 1. Bloqueio de rota (obstaculo original)
+        obstaculos[0] = (obstaculo){ 650, 480, 40, 30 };
+
+        // 2. Desafio na rota elevada
+        obstaculos[1] = (obstaculo){ 980, 140, 40, 30 };
+
+        // 3. Desafio de salto próximo ao shaduf
+        obstaculos[2] = (obstaculo){ 1450, 430, 40, 30 };
+
+        // 4. Obstaculo de exploração
+        obstaculos[3] = (obstaculo){ 1200, 520, 40, 30 };
+
+        // 5. Obstaculo no percurso final
+        obstaculos[4] = (obstaculo){ 1780, 430, 40, 30 };
+
+        // 6. Desafio próximo ao chefe
+        obstaculos[5] = (obstaculo){ 2110, 450, 40, 30 };
+
 
         *chefeX = 2335;
         *chefeY = 460;
@@ -167,9 +211,7 @@ void trocar_fundo(int faseAtual, ALLEGRO_BITMAP** fundoAtual) {
 
     // Carrega somente o fundo da fase atual
     if (faseAtual == 1) {
-        *fundoAtual = al_load_bitmap(
-            "assets/egito/fundo_egito.png"
-        );
+        *fundoAtual = al_load_bitmap( "assets/egito/fundo_egito.png");
     }
     else if (faseAtual == 2) {
         *fundoAtual = al_load_bitmap(
@@ -200,7 +242,24 @@ int main()
     // CARREGA SOMENTE O FUNDO DA FASE INICIAL
     ALLEGRO_BITMAP* fundoAtual = NULL;
 
+    // IMAGENS DOS OBJETOS HISTORICOS DO EGITO
+    ALLEGRO_BITMAP* imagemPapiro = NULL;
+    ALLEGRO_BITMAP* imagemVasoCanopico = NULL;
+    ALLEGRO_BITMAP* imagemShaduf = NULL;
+
     trocar_fundo(1, &fundoAtual);
+
+    // CARREGA OS OBJETOS HISTORICOS DO EGITO
+    imagemPapiro = al_load_bitmap("assets/egito/objetos/papiro.png" );
+
+    imagemVasoCanopico = al_load_bitmap("assets/egito/objetos/vaso_canopico.png");
+
+    imagemShaduf = al_load_bitmap("assets/egito/objetos/shaduf.png");
+
+   
+    if (!imagemPapiro || !imagemVasoCanopico || !imagemShaduf) {
+        printf("Erro ao carregar uma ou mais imagens dos objetos do Egito!\n");
+    }
 
     ALLEGRO_FONT* fonte = al_load_ttf_font("arial.ttf", 22, 0);
     ALLEGRO_FONT* titulo = al_load_ttf_font("arial.ttf", 42, 0);
@@ -362,15 +421,15 @@ int main()
     bool estaNoChao = false;
 
     // PLATAFORMAS EGITO ANTIGO
-    plataforma plataformasEgito[9];
+    plataforma plataformasEgito[20];
 
     // PLATAFORMAS DA GRECIA ANTIGA
-    plataforma plataformasGrecia[9];
+    plataforma plataformasGrecia[15];
 
-    int qtdPlataformas = 9;
+    int qtdPlataformas = 20;
 
     // OBSTACULOS EGITO ANTIGO
-    obstaculo obstaculosEgito[1];
+    obstaculo obstaculosEgito[6];
 
     // OBSTACULOS DA GRECIA ANTIGA
     obstaculo obstaculosGrecia[1];
@@ -391,9 +450,9 @@ int main()
         &larguraCenario
     );
 
-    int qtdObstaculos = 1;
+    int qtdObstaculos = 6;
 
-    bool obstaculoSuperado = false;
+    bool obstaculosSuperados[6] = { false };
 
     // Reinicia apenas os dados da partida
     // (mantem plataformas, obstaculos e configuracoes originais)
@@ -407,6 +466,7 @@ int main()
             pontuacao = 0; \
             fragmentosTemporais = 0; \
             faseAtual = 1; \
+            qtdPlataformas = 20; \
             trocar_fundo(faseAtual, &fundoAtual);\
             objetosHistoricos = objetosEgito; \
             plataformas = plataformasEgito; \
@@ -420,7 +480,10 @@ int main()
                 &chefeY, \
                 &larguraCenario \
             ); \
-            obstaculoSuperado = false; \
+            qtdObstaculos = 6; \
+            for (int i = 0; i < 6; i++) { \
+            obstaculosSuperados[i] = false; \
+            } \
             invulneravel = false; \
             tempoInvulneravel = 0; \
             personagemVisivel = true; \
@@ -535,6 +598,7 @@ int main()
 
                                 // AVANCA DO EGITO PARA A GRECIA
                                 faseAtual = 2;
+                                qtdPlataformas = 9;
                                 // TROCA O FUNDO DO EGITO PELO FUNDO DA GRECIA
                                 trocar_fundo(faseAtual, &fundoAtual);
 
@@ -542,6 +606,7 @@ int main()
                                 objetosHistoricos = objetosGrecia;
                                 plataformas = plataformasGrecia;
                                 obstaculos = obstaculosGrecia;
+                                qtdObstaculos = 1;
 
                                 carregar_fase(
                                     faseAtual,
@@ -581,7 +646,11 @@ int main()
                                 perguntaAtual = 0;
                                 mostrarInformacao = false;
                                 pertoDoObjeto = false;
-                                obstaculoSuperado = false;
+
+                                for (int i = 0; i < 6; i++) {
+                                    obstaculosSuperados[i] = false;
+                                }
+                               
                                 invulneravel = false;
                                 tempoInvulneravel = 0;
                                 personagemVisivel = true;
@@ -912,11 +981,13 @@ int main()
                     }
                 }
                 // GANHA PONTOS AO SUPERAR O OBSTACULO
-                if (!obstaculoSuperado &&
-                    posicaoX > obstaculos[0].x + obstaculos[0].largura) {
+                for (int i = 0; i < qtdObstaculos; i++) {
+                    if (!obstaculosSuperados[i] &&
+                        posicaoX > obstaculos[i].x + obstaculos[i].largura) {
 
-                    pontuacao += 50;
-                    obstaculoSuperado = true;
+                        pontuacao += 50;
+                        obstaculosSuperados[i] = true;
+                    }
                 }
 
                 // PERDA DE VIDAS
@@ -1292,13 +1363,30 @@ int main()
                 );
 
                 for (int i = 0; i < 3; i++) {
+
+                    ALLEGRO_BITMAP* imagemObjeto = NULL;
+
+                    // Seleciona a imagem correspondente ao objeto
+                    if (faseAtual == 1) {
+                        if (i == 0) {
+                            imagemObjeto = imagemPapiro;
+                        }
+                        else if (i == 1) {
+                            imagemObjeto = imagemVasoCanopico;
+                        }
+                        else if (i == 2) {
+                            imagemObjeto = imagemShaduf;
+                        }
+                    }
+
                     desenhar_objeto_interativo(
                         objetosHistoricos[i],
                         cameraX,
                         pertoDoObjeto && objetoAtual == i,
                         objetosEncontrados[i],
                         fonte,
-                        faseAtual
+                        faseAtual,
+                        imagemObjeto
                     );
                 }
 
@@ -1406,7 +1494,18 @@ int main()
     al_destroy_timer(timer);
     al_destroy_event_queue(fila);
    
-   
+    // LIBERA AS IMAGENS DOS OBJETOS DO EGITO
+    if (imagemPapiro != NULL) {
+        al_destroy_bitmap(imagemPapiro);
+    }
+
+    if (imagemVasoCanopico != NULL) {
+        al_destroy_bitmap(imagemVasoCanopico);
+    }
+
+    if (imagemShaduf != NULL) {
+        al_destroy_bitmap(imagemShaduf);
+    }
 
     if (fundoAtual != NULL) {
         al_destroy_bitmap(fundoAtual);
