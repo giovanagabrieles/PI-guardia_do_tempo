@@ -95,13 +95,221 @@ void desenhar_plataformas(
         }
         else {
 
-            // Grecia: marmore (preservado)
+            // GRECIA: MARMORE ANTIGO COM DETALHES GREGOS
+
+            ALLEGRO_COLOR marmore = al_map_rgb(204, 198, 181);
+            ALLEGRO_COLOR topo = al_map_rgb(232, 225, 207);
+            ALLEGRO_COLOR sombra = al_map_rgb(137, 133, 121);
+
+            ALLEGRO_COLOR veioEscuro = al_map_rgb(157, 153, 141);
+            ALLEGRO_COLOR veioClaro = al_map_rgb(220, 214, 198);
+            ALLEGRO_COLOR mancha = al_map_rgb(185, 180, 164);
+
+            ALLEGRO_COLOR azulFriso = al_map_rgb(91, 111, 119);
+            ALLEGRO_COLOR dourado = al_map_rgb(174, 151, 108);
+
+            int padrao = i % 3;
+
+            // Corpo principal
             al_draw_filled_rectangle(
                 x, y,
                 x + largura, y + altura,
-                al_map_rgb(210, 210, 200)
+                marmore
+            );
+
+            // Superficie superior
+            al_draw_filled_rectangle(
+                x, y,
+                x + largura, y + 5,
+                topo
+            );
+
+            // Base sombreada
+            al_draw_filled_rectangle(
+                x, y + altura - 4,
+                x + largura, y + altura,
+                sombra
+            );
+
+
+            // TEXTURA INTENSA DE MARMORE
+
+            ALLEGRO_COLOR manchaEscura = al_map_rgb(171, 165, 148);
+            ALLEGRO_COLOR manchaClara = al_map_rgb(220, 214, 198);
+            ALLEGRO_COLOR veioPrincipal = al_map_rgb(145, 143, 132);
+            ALLEGRO_COLOR veioSecundario = al_map_rgb(177, 173, 158);
+            ALLEGRO_COLOR reflexoVeio = al_map_rgb(231, 225, 207);
+
+            // Manchas irregulares em diferentes regioes
+            if (padrao == 0) {
+
+                al_draw_filled_ellipse(
+                    x + largura * 0.20f,
+                    y + altura * 0.52f,
+                    largura * 0.12f,
+                    altura * 0.30f,
+                    manchaEscura
+                );
+
+                al_draw_filled_ellipse(
+                    x + largura * 0.72f,
+                    y + altura * 0.48f,
+                    largura * 0.10f,
+                    altura * 0.25f,
+                    manchaClara
+                );
+            }
+            else if (padrao == 1) {
+
+                al_draw_filled_ellipse(
+                    x + largura * 0.42f,
+                    y + altura * 0.50f,
+                    largura * 0.15f,
+                    altura * 0.28f,
+                    manchaClara
+                );
+
+                al_draw_filled_ellipse(
+                    x + largura * 0.82f,
+                    y + altura * 0.50f,
+                    largura * 0.09f,
+                    altura * 0.25f,
+                    manchaEscura
+                );
+            }
+            else {
+
+                al_draw_filled_ellipse(
+                    x + largura * 0.14f,
+                    y + altura * 0.50f,
+                    largura * 0.10f,
+                    altura * 0.27f,
+                    manchaClara
+                );
+
+                al_draw_filled_ellipse(
+                    x + largura * 0.60f,
+                    y + altura * 0.50f,
+                    largura * 0.14f,
+                    altura * 0.30f,
+                    manchaEscura
+                );
+            }
+
+            // Veios principais ramificados
+            float veioX = x + largura * (0.25f + padrao * 0.20f);
+
+            al_draw_line(
+                veioX, y + 6,
+                veioX + 5, y + altura * 0.35f,
+                veioPrincipal, 1.8
+            );
+
+            al_draw_line(
+                veioX + 5, y + altura * 0.35f,
+                veioX - 3, y + altura * 0.65f,
+                veioPrincipal, 1.8
+            );
+
+            al_draw_line(
+                veioX - 3, y + altura * 0.65f,
+                veioX + 3, y + altura - 5,
+                veioPrincipal, 1.8
+            );
+
+            // Ramificacoes
+            al_draw_line(
+                veioX + 5, y + altura * 0.35f,
+                veioX + 15, y + altura * 0.48f,
+                veioSecundario, 1.3
+            );
+
+            al_draw_line(
+                veioX - 3, y + altura * 0.65f,
+                veioX - 13, y + altura * 0.78f,
+                veioSecundario, 1.3
+            );
+
+            // Veios secundarios em outra regiao
+            al_draw_line(
+                x + largura * 0.72f, y + 7,
+                x + largura * 0.68f, y + altura * 0.40f,
+                veioSecundario, 1.3
+            );
+
+            al_draw_line(
+                x + largura * 0.68f, y + altura * 0.40f,
+                x + largura * 0.76f, y + altura - 5,
+                veioSecundario, 1.3
+            );
+
+            // Reflexos claros acompanhando os veios
+            al_draw_line(
+                veioX + 3, y + 7,
+                veioX + 8, y + altura * 0.35f,
+                reflexoVeio, 1
+            );
+
+            al_draw_line(
+                veioX + 8, y + altura * 0.35f,
+                veioX, y + altura * 0.65f,
+                reflexoVeio, 1
+            );
+
+            // FRISO GREGO DISCRETO
+
+            float inicioY = y + 10;
+            float passo = 20;
+
+            for (float inicioX = x + 8;
+                inicioX + passo < x + largura - 5;
+                inicioX += passo) {
+
+                al_draw_line(
+                    inicioX, inicioY + 7,
+                    inicioX, inicioY + 2,
+                    azulFriso, 1
+                );
+
+                al_draw_line(
+                    inicioX, inicioY + 2,
+                    inicioX + 6, inicioY + 2,
+                    azulFriso, 1
+                );
+
+                al_draw_line(
+                    inicioX + 6, inicioY + 2,
+                    inicioX + 6, inicioY + 6,
+                    azulFriso, 1
+                );
+
+                al_draw_line(
+                    inicioX + 6, inicioY + 6,
+                    inicioX + 13, inicioY + 6,
+                    azulFriso, 1
+                );
+
+                al_draw_line(
+                    inicioX + 13, inicioY + 6,
+                    inicioX + 13, inicioY + 2,
+                    azulFriso, 1
+                );
+
+                al_draw_line(
+                    inicioX + 13, inicioY + 2,
+                    inicioX + 20, inicioY + 2,
+                    azulFriso, 1
+                );
+            }
+
+            // Filete dourado muito sutil
+            al_draw_line(
+                x + 4, y + 7,
+                x + largura - 4, y + 7,
+                dourado, 1
             );
         }
+            
     }
 }
 
