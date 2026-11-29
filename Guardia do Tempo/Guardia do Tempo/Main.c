@@ -181,15 +181,64 @@ void carregar_fase(
             "A Grecia Antiga foi um importante centro de desenvolvimento da filosofia. Pensadores como Socrates, Platao e Aristoteles refletiram sobre conhecimento, politica e etica."
         };
         
-        plataformas[0] = (plataforma){ 0, 500, 150, 25 };
-        plataformas[1] = (plataforma){ 200, 425, 350, 25 };
-        plataformas[2] = (plataforma){ 500, 500, 300, 35 };
-        plataformas[3] = (plataforma){ 800, 425, 250, 25 };
-        plataformas[4] = (plataforma){ 1100, 350, 300, 25 };
-        plataformas[5] = (plataforma){ 1450, 425, 350, 35 };
-        plataformas[6] = (plataforma){ 1800, 500, 250, 35 };
-        plataformas[7] = (plataforma){ 2050, 425, 250, 25 };
-        plataformas[8] = (plataforma){ 2300, 500, 100, 35 };
+        // PLATAFORMAS DA FASE 2 - GRECIA ANTIGA
+
+
+
+        // INICIO - AREA DE BIFURCACAO
+
+        plataformas[0] = (plataforma){ 0,    340, 190, 25 };
+
+        plataformas[1] = (plataforma){ 190,  410, 170, 25 };
+        plataformas[2] = (plataforma){ 190,  590, 190, 25 };
+
+        plataformas[3] = (plataforma){ 390,  500, 170, 25 };
+
+
+        // ROTA SUPERIOR E REENCONTRO
+
+        plataformas[4] = (plataforma){ 390,  320, 150, 25 };
+        plataformas[5] = (plataforma){ 570,  260, 170, 25 };
+
+        plataformas[6] = (plataforma){ 700,  450, 170, 25 };
+
+
+        // AREA CENTRAL - CAMINHOS CRUZADOS
+
+        plataformas[7] = (plataforma){ 760,  170, 150, 25 };
+        plataformas[8] = (plataforma){ 930,  270, 160, 25 };
+
+        plataformas[9] = (plataforma){ 940,  510, 190, 25 };
+        plataformas[10] = (plataforma){ 1130, 430, 170, 25 };
+
+
+        // SEGUNDA AREA DE EXPLORACAO
+
+        plataformas[11] = (plataforma){ 1160,  230, 150, 25 };
+        plataformas[12] = (plataforma){ 1340,  300, 170, 25 };
+
+        plataformas[13] = (plataforma){ 1370,  530, 190, 25 };
+        plataformas[14] = (plataforma){ 1570,  440, 170, 25 };
+
+
+        // TRECHO FINAL - ROTAS ALTERNATIVAS
+
+        plataformas[15] = (plataforma){ 1600,  220, 150, 25 };
+        plataformas[16] = (plataforma){ 1780,  290, 170, 25 };
+
+        plataformas[17] = (plataforma){ 1800,  520, 190, 25 };
+        plataformas[18] = (plataforma){ 2040,  430, 360, 25 };
+
+
+        plataformas[19] = (plataforma){ 2020,  220, 150, 25 };
+        plataformas[20] = (plataforma){ 2180,  300, 150, 25 };
+
+        plataformas[21] = (plataforma){ 2180,  550, 180, 25 };
+        plataformas[22] = (plataforma){ 2310,  470, 90, 35 };
+
+
+
+
 
         
 
@@ -424,7 +473,7 @@ int main()
     plataforma plataformasEgito[20];
 
     // PLATAFORMAS DA GRECIA ANTIGA
-    plataforma plataformasGrecia[15];
+    plataforma plataformasGrecia[23];
 
     int qtdPlataformas = 20;
 
@@ -516,6 +565,89 @@ int main()
 
         // TECLAS: pulo, pausa e retorno ao menu
         if (evento.type == ALLEGRO_EVENT_KEY_DOWN) {
+
+
+
+
+            // ATALHO PROVISORIO DE TESTE - FASE 2
+            if (evento.keyboard.keycode == ALLEGRO_KEY_F2) {
+
+                // Seleciona a Grecia
+                faseAtual = 2;
+
+                // Reinicia os dados da partida para o teste
+                posicaoX = 50;
+                posicaoY = 300;
+                velocidadeVertical = 0;
+                cameraX = 0;
+
+                vidas = 5;
+                pontuacao = 0;
+                fragmentosTemporais = 0;
+
+                // Ativa os dados da fase 2
+                qtdPlataformas = 20;
+                qtdObstaculos = 1;
+
+                objetosHistoricos = objetosGrecia;
+                plataformas = plataformasGrecia;
+                obstaculos = obstaculosGrecia;
+
+                // Carrega cenário, objetos e chefe da Grécia
+                carregar_fase(
+                    faseAtual,
+                    objetosHistoricos,
+                    plataformas,
+                    obstaculos,
+                    &chefeX,
+                    &chefeY,
+                    &larguraCenario
+                );
+
+                // Troca o fundo
+                trocar_fundo(faseAtual, &fundoAtual);
+
+                // Reinicia os objetos históricos
+                for (int i = 0; i < 3; i++) {
+                    objetosEncontrados[i] = false;
+                }
+
+                // Reinicia os obstáculos
+                for (int i = 0; i < 6; i++) {
+                    obstaculosSuperados[i] = false;
+                }
+
+                // Reinicia o estado do chefe
+                chefeDesbloqueado = false;
+                pertoDoChefe = false;
+                mostrarDialogoChefe = false;
+
+                // Reinicia os ataques
+                tempoAtaqueChefe = 0;
+
+                for (int i = 0; i < MAX_ATAQUES_CHEFE; i++) {
+                    ataquesChefe[i].ativo = false;
+                }
+
+                // Reinicia controles e interações
+                invulneravel = false;
+                tempoInvulneravel = 0;
+                personagemVisivel = true;
+                derrota = false;
+                estaNoChao = false;
+
+                mostrarInformacao = false;
+                pertoDoObjeto = false;
+                objetoAtual = -1;
+                perguntaAtual = 0;
+
+                // Entra diretamente na gameplay
+                estado = GAMEPLAY;
+            }
+
+
+
+
             if (estado == GAMEPLAY) {
                 if ((evento.keyboard.keycode == ALLEGRO_KEY_SPACE ||
                     evento.keyboard.keycode == ALLEGRO_KEY_UP ||
@@ -598,7 +730,7 @@ int main()
 
                                 // AVANCA DO EGITO PARA A GRECIA
                                 faseAtual = 2;
-                                qtdPlataformas = 9;
+                                qtdPlataformas = 20;
                                 // TROCA O FUNDO DO EGITO PELO FUNDO DA GRECIA
                                 trocar_fundo(faseAtual, &fundoAtual);
 
