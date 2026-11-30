@@ -325,6 +325,7 @@ int main()
 
     // SPRITE DA PERSONAGEM
     ALLEGRO_BITMAP* spriteIdle = NULL;
+    ALLEGRO_BITMAP* spriteWalk = NULL;
 
     trocar_fundo(1, &fundoAtual);
 
@@ -356,6 +357,15 @@ int main()
 
     if (spriteIdle == NULL) {
         printf("Erro ao carregar sprite da personagem!\n");
+    }
+
+    // CARREGA SPRITE DE CAMINHADA
+    spriteWalk = al_load_bitmap(
+        "assets/personagem/walk.png"
+    );
+
+    if (spriteWalk == NULL) {
+        printf("Erro ao carregar sprite de caminhada!\n");
     }
 
 
@@ -391,10 +401,15 @@ int main()
     float gravidade = 0.5;
     float larguraPersonagem = 30;
     float alturaPersonagem = 40;
+    
     // ANIMACAO IDLE DA PERSONAGEM
     int quadroIdle = 0;
     float tempoAnimacaoIdle = 0;
-
+    // ANIMACAO WALK DA PERSONAGEM
+    int quadroWalk = 0;
+    bool personagemAndando = false;
+    bool olhandoEsquerda = false;
+    float tempoAnimacaoWalk = 0;
 
     // OBJETOS HISTORICOS
     objetoInterativo objetosEgito[3];
@@ -1068,34 +1083,72 @@ int main()
                 ALLEGRO_KEYBOARD_STATE teclado;
                 al_get_keyboard_state(&teclado);
 
-                // CONTROLE DA ANIMACAO IDLE
-                bool personagemParado =
-                    !al_key_down(&teclado, ALLEGRO_KEY_A) &&
-                    !al_key_down(&teclado, ALLEGRO_KEY_LEFT) &&
-                    !al_key_down(&teclado, ALLEGRO_KEY_D) &&
-                    !al_key_down(&teclado, ALLEGRO_KEY_RIGHT);
 
-                if (personagemParado && estaNoChao) {
+                // CONTROLE DAS TECLAS DE MOVIMENTO
+                bool teclaEsquerda =
+                    al_key_down(&teclado, ALLEGRO_KEY_A) ||
+                    al_key_down(&teclado, ALLEGRO_KEY_LEFT);
 
-                    tempoAnimacaoIdle += 1.0 / 60.0;
+                bool teclaDireita =
+                    al_key_down(&teclado, ALLEGRO_KEY_D) ||
+                    al_key_down(&teclado, ALLEGRO_KEY_RIGHT);
 
-                    if (tempoAnimacaoIdle >= 0.7) {
-                        quadroIdle = (quadroIdle == 0) ? 1 : 0;
-                        tempoAnimacaoIdle = 0;
-                    }
+                // IDENTIFICA A DIRECAO DA PERSONAGEM
+                if (teclaEsquerda && !teclaDireita) {
+                    olhandoEsquerda = true;
                 }
-                else {
+                else if (teclaDireita && !teclaEsquerda) {
+                    olhandoEsquerda = false;
+                }
+
+                // MOVIMENTACAO HORIZONTAL
+                if (teclaEsquerda && !teclaDireita) {
+                    posicaoX -= velocidadeHorizontal;
+                }
+                else if (teclaDireita && !teclaEsquerda) {
+                    posicaoX += velocidadeHorizontal;
+                }
+
+                // VERIFICA SE A PERSONAGEM ESTA CAMINHANDO
+                personagemAndando =
+                    (teclaEsquerda || teclaDireita) && estaNoChao;
+
+                // ANIMACAO WALK
+                if (personagemAndando) {
+
+                    tempoAnimacaoWalk += 1.0 / 60.0;
+
+                    if (tempoAnimacaoWalk >= 0.12) {
+                        quadroWalk = (quadroWalk + 1) % 4;
+                        tempoAnimacaoWalk = 0;
+                    }
+
+                    // REINICIA A ANIMACAO IDLE
                     quadroIdle = 0;
                     tempoAnimacaoIdle = 0;
                 }
+                else {
 
-                if (al_key_down(&teclado, ALLEGRO_KEY_A) ||
-                    al_key_down(&teclado, ALLEGRO_KEY_LEFT))
-                    posicaoX -= velocidadeHorizontal;
+                    // REINICIA A ANIMACAO WALK
+                    quadroWalk = 0;
+                    tempoAnimacaoWalk = 0;
 
-                if (al_key_down(&teclado, ALLEGRO_KEY_D) ||
-                    al_key_down(&teclado, ALLEGRO_KEY_RIGHT))
-                    posicaoX += velocidadeHorizontal;
+                    // ANIMACAO IDLE
+                    if (estaNoChao) {
+
+                        tempoAnimacaoIdle += 1.0 / 60.0;
+
+                        if (tempoAnimacaoIdle >= 0.7) {
+                            quadroIdle = (quadroIdle == 0) ? 1 : 0;
+                            tempoAnimacaoIdle = 0;
+                        }
+                    }
+                    else {
+                        quadroIdle = 0;
+                        tempoAnimacaoIdle = 0;
+                    }
+                }
+
 
                 // VERIFICA PROXIMIDADE DOS OBJETOS HISTORICOS
                 pertoDoObjeto = false;
@@ -1576,7 +1629,8 @@ int main()
                 desenhar_personagem(
                     posicaoX, posicaoY,
                     larguraPersonagem, alturaPersonagem,
-                    cameraX, personagemVisivel, spriteIdle, quadroIdle
+                    cameraX, personagemVisivel, spriteIdle, quadroIdle, spriteWalk, quadroWalk,
+                    personagemAndando, olhandoEsquerda
                 );
 
                 for (int i = 0; i < 3; i++) {
@@ -1841,6 +1895,10 @@ int main()
 
     if (spriteIdle != NULL) {
         al_destroy_bitmap(spriteIdle);
+    }
+
+    if (spriteWalk != NULL) {
+        al_destroy_bitmap(spriteWalk);
     }
 
     if (fundoAtual != NULL) {

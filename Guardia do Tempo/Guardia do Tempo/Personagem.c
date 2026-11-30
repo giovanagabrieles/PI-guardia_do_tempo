@@ -2,6 +2,10 @@
 #include "Personagem.h"
 
 // DESENHA O PERSONAGEM
+
+#include "Personagem.h"
+
+// DESENHA O PERSONAGEM
 void desenhar_personagem(
     float posicaoX,
     float posicaoY,
@@ -10,40 +14,74 @@ void desenhar_personagem(
     float cameraX,
     bool personagemVisivel,
     ALLEGRO_BITMAP* spriteIdle,
-    int quadroIdle
+    int quadroIdle,
+    ALLEGRO_BITMAP* spriteWalk,
+    int quadroWalk,
+    bool personagemAndando,
+    bool olhandoEsquerda
 ) {
     if (!personagemVisivel) {
         return;
     }
 
-    if (spriteIdle != NULL) {
+    // TAMANHO VISUAL DO SPRITE
+    float larguraSprite = 60;
+    float alturaSprite = 85;
 
-        // REGIOES DOS DOIS QUADROS DO IDLE
+    // IDLE UM POUCO MENOR QUE WALK
+    if (!personagemAndando) {
+        larguraSprite = 56;
+        alturaSprite = 80;
+    }
+
+    // POSICIONAMENTO DO SPRITE
+    float destinoX =
+        posicaoX + larguraPersonagem / 2
+        - larguraSprite / 2 - cameraX;
+
+    float destinoY =
+        posicaoY + alturaPersonagem - alturaSprite;
+
+    if (personagemAndando) {
+        destinoY += 5;
+    }
+
+    // INVERTE O SPRITE QUANDO OLHA PARA A ESQUERDA
+    int espelhamento = olhandoEsquerda
+        ? ALLEGRO_FLIP_HORIZONTAL
+        : 0;
+
+    // ANIMACAO DE CAMINHADA
+    if (personagemAndando && spriteWalk != NULL) {
+
+        // LIMITA O QUADRO ENTRE 0 E 3
+        if (quadroWalk < 0 || quadroWalk > 3) {
+            quadroWalk = 0;
+        }
+
+        al_draw_scaled_bitmap(
+            spriteWalk,
+            quadroWalk * 256, 0,
+            256, 336,
+            destinoX, destinoY,
+            larguraSprite, alturaSprite,
+            espelhamento
+        );
+    }
+
+    // ANIMACAO IDLE
+    else if (spriteIdle != NULL) {
+
         int origemX = (quadroIdle == 0) ? 95 : 370;
         int origemY = 245;
-        int larguraQuadro = 225;
-        int alturaQuadro = 330;
-
-        // TAMANHO VISUAL DO SPRITE
-        float larguraSprite = 60;
-        float alturaSprite = 85;
-
-        // CENTRALIZA O SPRITE NA CAIXA DE COLISAO
-        float destinoX =
-            posicaoX + larguraPersonagem / 2
-            - larguraSprite / 2 - cameraX;
-
-        // ALINHA OS PES COM A BASE DA CAIXA DE COLISAO
-        float destinoY =
-            posicaoY + alturaPersonagem - alturaSprite;
 
         al_draw_scaled_bitmap(
             spriteIdle,
             origemX, origemY,
-            larguraQuadro, alturaQuadro,
+            225, 330,
             destinoX, destinoY,
             larguraSprite, alturaSprite,
-            0
+            espelhamento
         );
     }
 }

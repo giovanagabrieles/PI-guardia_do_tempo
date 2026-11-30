@@ -14,7 +14,11 @@ void desenhar_personagem(
     float cameraX,
     bool personagemVisivel,
     ALLEGRO_BITMAP* spriteIdle,
-    int quadroIdle
+    int quadroIdle,
+    ALLEGRO_BITMAP* spriteWalk,
+    int quadroWalk,
+    bool personagemAndando,
+    bool olhandoEsquerda
 );
 
 #endif
