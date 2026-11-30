@@ -17,7 +17,10 @@ void desenhar_personagem(
     int quadroIdle,
     ALLEGRO_BITMAP* spriteWalk,
     int quadroWalk,
+    ALLEGRO_BITMAP* spriteJump,
+    int quadroJump,
     bool personagemAndando,
+    bool personagemPulando,
     bool olhandoEsquerda
 ) {
     if (!personagemVisivel) {
@@ -28,10 +31,14 @@ void desenhar_personagem(
     float larguraSprite = 60;
     float alturaSprite = 85;
 
-    // IDLE UM POUCO MENOR QUE WALK
-    if (!personagemAndando) {
+    // IDLE UM POUCO MENOR QUE WALK E JUMP
+    if (!personagemAndando && !personagemPulando && quadroJump != 2) {
         larguraSprite = 56;
         alturaSprite = 80;
+    }
+    else {
+        larguraSprite = 60;
+        alturaSprite = 85;
     }
 
     // POSICIONAMENTO DO SPRITE
@@ -51,10 +58,50 @@ void desenhar_personagem(
         ? ALLEGRO_FLIP_HORIZONTAL
         : 0;
 
-    // ANIMACAO DE CAMINHADA
-    if (personagemAndando && spriteWalk != NULL) {
+    // ANIMACAO JUMP
+    if ((personagemPulando || quadroJump == 2) && spriteJump != NULL) {
 
-        // LIMITA O QUADRO ENTRE 0 E 3
+        if (quadroJump < 0 || quadroJump > 2) {
+            quadroJump = 0;
+        }
+
+        // RECORTES DAS AREAS VISIVEIS DE CADA QUADRO
+        int origemX[3] = { 36, 388, 742 };
+        int origemY[3] = { 24, 47, 60 };
+
+        int larguraQuadro[3] = { 255, 257, 216 };
+        int alturaQuadro[3] = { 320, 298, 286 };
+
+        // MANTEM A ALTURA VISUAL PROXIMA A ANIMACAO WALK
+        float alturaJump = 73.4f;
+        float larguraJump =
+            (float)larguraQuadro[quadroJump] *
+            alturaJump / alturaQuadro[quadroJump];
+
+        float destinoJumpX =
+            posicaoX + larguraPersonagem / 2
+            - larguraJump / 2 - cameraX;
+
+        float destinoJumpY =
+            posicaoY + alturaPersonagem - alturaJump;
+
+        al_draw_scaled_bitmap(
+            spriteJump,
+            origemX[quadroJump],
+            origemY[quadroJump],
+            larguraQuadro[quadroJump],
+            alturaQuadro[quadroJump],
+            destinoJumpX,
+            destinoJumpY,
+            larguraJump,
+            alturaJump,
+            espelhamento
+        );
+    }
+
+    // ANIMACAO WALK
+    else if (personagemAndando && spriteWalk != NULL) {
+
         if (quadroWalk < 0 || quadroWalk > 3) {
             quadroWalk = 0;
         }

@@ -1,4 +1,3 @@
-
 #ifndef PERSONAGEM_H
 #define PERSONAGEM_H
 
@@ -17,7 +16,10 @@ void desenhar_personagem(
     int quadroIdle,
     ALLEGRO_BITMAP* spriteWalk,
     int quadroWalk,
+    ALLEGRO_BITMAP* spriteJump,
+    int quadroJump,
     bool personagemAndando,
+    bool personagemPulando,
     bool olhandoEsquerda
 );
 

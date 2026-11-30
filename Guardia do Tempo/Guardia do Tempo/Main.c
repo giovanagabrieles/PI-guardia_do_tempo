@@ -326,6 +326,7 @@ int main()
     // SPRITE DA PERSONAGEM
     ALLEGRO_BITMAP* spriteIdle = NULL;
     ALLEGRO_BITMAP* spriteWalk = NULL;
+    ALLEGRO_BITMAP* spriteJump = NULL;
 
     trocar_fundo(1, &fundoAtual);
 
@@ -359,7 +360,7 @@ int main()
         printf("Erro ao carregar sprite da personagem!\n");
     }
 
-    // CARREGA SPRITE DE CAMINHADA
+    // CARREGA SPRITE DE CAMINHADA E PULO
     spriteWalk = al_load_bitmap(
         "assets/personagem/walk.png"
     );
@@ -368,6 +369,11 @@ int main()
         printf("Erro ao carregar sprite de caminhada!\n");
     }
 
+    spriteJump = al_load_bitmap("assets/personagem/jump.png");
+
+    if (spriteJump == NULL) {
+        printf("Erro ao carregar sprite Jump!\n");
+    }
 
     ALLEGRO_FONT* fonte = al_load_ttf_font("arial.ttf", 22, 0);
     ALLEGRO_FONT* titulo = al_load_ttf_font("arial.ttf", 42, 0);
@@ -410,6 +416,9 @@ int main()
     bool personagemAndando = false;
     bool olhandoEsquerda = false;
     float tempoAnimacaoWalk = 0;
+    // ANIMACAO JUMP DA PERSONAGEM
+    int quadroJump = 0;
+    float tempoAnimacaoJump = 0;
 
     // OBJETOS HISTORICOS
     objetoInterativo objetosEgito[3];
@@ -536,6 +545,7 @@ int main()
     bool personagemVisivel = true;
     bool derrota = false;
     bool estaNoChao = false;
+    bool personagemPulando = false;
 
     // PLATAFORMAS EGITO ANTIGO
     plataforma plataformasEgito[20];
@@ -722,6 +732,10 @@ int main()
                     evento.keyboard.keycode == ALLEGRO_KEY_W) && estaNoChao && !mostrarInformacao) { // NÃO VAI PULAR ENQUANTO ESTIVER LENDO
                     velocidadeVertical = -10;
                     estaNoChao = false;
+
+                    personagemPulando = true;
+                    quadroJump = 0;
+                    tempoAnimacaoJump = 0;
                 }
 
                 if (evento.keyboard.keycode == ALLEGRO_KEY_ESCAPE)
@@ -1111,7 +1125,30 @@ int main()
 
                 // VERIFICA SE A PERSONAGEM ESTA CAMINHANDO
                 personagemAndando =
-                    (teclaEsquerda || teclaDireita) && estaNoChao;
+                    (teclaEsquerda || teclaDireita) && estaNoChao && !personagemPulando;
+
+
+                // ANIMACAO JUMP
+                if (personagemPulando) {
+
+                    tempoAnimacaoJump += 1.0 / 60.0;
+
+                    // MANTEM A POSE DE PREPARACAO POR UM BREVE INSTANTE
+                    if (quadroJump == 0 && tempoAnimacaoJump >= 0.10) {
+                        quadroJump = 1;
+                        tempoAnimacaoJump = 0;
+                    }
+                }
+                else if (quadroJump == 2) {
+
+                    // POSE DE ATERRISSAGEM
+                    tempoAnimacaoJump += 1.0 / 60.0;
+
+                    if (tempoAnimacaoJump >= 0.15) {
+                        quadroJump = 0;
+                        tempoAnimacaoJump = 0;
+                    }
+                }
 
                 // ANIMACAO WALK
                 if (personagemAndando) {
@@ -1204,6 +1241,14 @@ int main()
                         estaNoChao = true;
                     }
                 }
+
+                //DETECTA ATERRIZAGEM
+                if (personagemPulando && estaNoChao) {
+                    personagemPulando = false;
+                    quadroJump = 2;
+                    tempoAnimacaoJump = 0;
+                }
+
                 // PERDE VIDA AO CAIR DA TELA
                 if (posicaoY > 720) {
                     if (!invulneravel) {
@@ -1629,8 +1674,12 @@ int main()
                 desenhar_personagem(
                     posicaoX, posicaoY,
                     larguraPersonagem, alturaPersonagem,
-                    cameraX, personagemVisivel, spriteIdle, quadroIdle, spriteWalk, quadroWalk,
-                    personagemAndando, olhandoEsquerda
+                    cameraX, personagemVisivel,
+                    spriteIdle, quadroIdle,
+                    spriteWalk, quadroWalk,
+                    spriteJump, quadroJump,
+                    personagemAndando, personagemPulando,
+                    olhandoEsquerda
                 );
 
                 for (int i = 0; i < 3; i++) {
@@ -1899,6 +1948,10 @@ int main()
 
     if (spriteWalk != NULL) {
         al_destroy_bitmap(spriteWalk);
+    }
+
+    if (spriteJump != NULL) {
+        al_destroy_bitmap(spriteJump);
     }
 
     if (fundoAtual != NULL) {
