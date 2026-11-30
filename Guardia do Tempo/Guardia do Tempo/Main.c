@@ -323,6 +323,11 @@ int main()
     ALLEGRO_BITMAP* imagemEscudo = NULL;
     ALLEGRO_BITMAP* imagemPergaminho = NULL;
 
+    // SPRITE DA PERSONAGEM
+    ALLEGRO_BITMAP* spriteIdle = NULL;
+    ALLEGRO_BITMAP* spriteWalk = NULL;
+    ALLEGRO_BITMAP* spriteJump = NULL;
+
     trocar_fundo(1, &fundoAtual);
 
     // CARREGA OS OBJETOS HISTORICOS DO EGITO
@@ -333,6 +338,10 @@ int main()
     imagemShaduf = al_load_bitmap("assets/egito/objetos/shaduf.png");
 
 
+    if (!imagemPapiro || !imagemVasoCanopico || !imagemShaduf) {
+        printf("Erro ao carregar uma ou mais imagens dos objetos do Egito!\n");
+    }
+
     // CARREGA OS OBJETOS HISTORICOS DA GRECIA
     imagemAnfora = al_load_bitmap("assets/grecia/Objetos/anfora.png");
     imagemEscudo = al_load_bitmap("assets/grecia/Objetos/escudo.png");
@@ -342,11 +351,28 @@ int main()
         printf("Erro ao carregar uma ou mais imagens dos objetos da Grecia!\n");
     }
 
-   
+    // CARREGA SPRITE DA PERSONAGEM
+    spriteIdle = al_load_bitmap(
+        "assets/personagem/idle.png"
+    );
 
+    if (spriteIdle == NULL) {
+        printf("Erro ao carregar sprite da personagem!\n");
+    }
 
-    if (!imagemPapiro || !imagemVasoCanopico || !imagemShaduf) {
-        printf("Erro ao carregar uma ou mais imagens dos objetos do Egito!\n");
+    // CARREGA SPRITE DE CAMINHADA E PULO
+    spriteWalk = al_load_bitmap(
+        "assets/personagem/walk.png"
+    );
+
+    if (spriteWalk == NULL) {
+        printf("Erro ao carregar sprite de caminhada!\n");
+    }
+
+    spriteJump = al_load_bitmap("assets/personagem/jump.png");
+
+    if (spriteJump == NULL) {
+        printf("Erro ao carregar sprite Jump!\n");
     }
 
     ALLEGRO_FONT* fonte = al_load_ttf_font("arial.ttf", 22, 0);
@@ -381,7 +407,18 @@ int main()
     float gravidade = 0.5;
     float larguraPersonagem = 30;
     float alturaPersonagem = 40;
-
+    
+    // ANIMACAO IDLE DA PERSONAGEM
+    int quadroIdle = 0;
+    float tempoAnimacaoIdle = 0;
+    // ANIMACAO WALK DA PERSONAGEM
+    int quadroWalk = 0;
+    bool personagemAndando = false;
+    bool olhandoEsquerda = false;
+    float tempoAnimacaoWalk = 0;
+    // ANIMACAO JUMP DA PERSONAGEM
+    int quadroJump = 0;
+    float tempoAnimacaoJump = 0;
 
     // OBJETOS HISTORICOS
     objetoInterativo objetosEgito[3];
@@ -508,6 +545,7 @@ int main()
     bool personagemVisivel = true;
     bool derrota = false;
     bool estaNoChao = false;
+    bool personagemPulando = false;
 
     // PLATAFORMAS EGITO ANTIGO
     plataforma plataformasEgito[20];
@@ -694,6 +732,10 @@ int main()
                     evento.keyboard.keycode == ALLEGRO_KEY_W) && estaNoChao && !mostrarInformacao) { // NÃO VAI PULAR ENQUANTO ESTIVER LENDO
                     velocidadeVertical = -10;
                     estaNoChao = false;
+
+                    personagemPulando = true;
+                    quadroJump = 0;
+                    tempoAnimacaoJump = 0;
                 }
 
                 if (evento.keyboard.keycode == ALLEGRO_KEY_ESCAPE)
@@ -1055,13 +1097,95 @@ int main()
                 ALLEGRO_KEYBOARD_STATE teclado;
                 al_get_keyboard_state(&teclado);
 
-                if (al_key_down(&teclado, ALLEGRO_KEY_A) ||
-                    al_key_down(&teclado, ALLEGRO_KEY_LEFT))
-                    posicaoX -= velocidadeHorizontal;
 
-                if (al_key_down(&teclado, ALLEGRO_KEY_D) ||
-                    al_key_down(&teclado, ALLEGRO_KEY_RIGHT))
+                // CONTROLE DAS TECLAS DE MOVIMENTO
+                bool teclaEsquerda =
+                    al_key_down(&teclado, ALLEGRO_KEY_A) ||
+                    al_key_down(&teclado, ALLEGRO_KEY_LEFT);
+
+                bool teclaDireita =
+                    al_key_down(&teclado, ALLEGRO_KEY_D) ||
+                    al_key_down(&teclado, ALLEGRO_KEY_RIGHT);
+
+                // IDENTIFICA A DIRECAO DA PERSONAGEM
+                if (teclaEsquerda && !teclaDireita) {
+                    olhandoEsquerda = true;
+                }
+                else if (teclaDireita && !teclaEsquerda) {
+                    olhandoEsquerda = false;
+                }
+
+                // MOVIMENTACAO HORIZONTAL
+                if (teclaEsquerda && !teclaDireita) {
+                    posicaoX -= velocidadeHorizontal;
+                }
+                else if (teclaDireita && !teclaEsquerda) {
                     posicaoX += velocidadeHorizontal;
+                }
+
+                // VERIFICA SE A PERSONAGEM ESTA CAMINHANDO
+                personagemAndando =
+                    (teclaEsquerda || teclaDireita) && estaNoChao && !personagemPulando;
+
+
+                // ANIMACAO JUMP
+                if (personagemPulando) {
+
+                    tempoAnimacaoJump += 1.0 / 60.0;
+
+                    // MANTEM A POSE DE PREPARACAO POR UM BREVE INSTANTE
+                    if (quadroJump == 0 && tempoAnimacaoJump >= 0.10) {
+                        quadroJump = 1;
+                        tempoAnimacaoJump = 0;
+                    }
+                }
+                else if (quadroJump == 2) {
+
+                    // POSE DE ATERRISSAGEM
+                    tempoAnimacaoJump += 1.0 / 60.0;
+
+                    if (tempoAnimacaoJump >= 0.15) {
+                        quadroJump = 0;
+                        tempoAnimacaoJump = 0;
+                    }
+                }
+
+                // ANIMACAO WALK
+                if (personagemAndando) {
+
+                    tempoAnimacaoWalk += 1.0 / 60.0;
+
+                    if (tempoAnimacaoWalk >= 0.12) {
+                        quadroWalk = (quadroWalk + 1) % 4;
+                        tempoAnimacaoWalk = 0;
+                    }
+
+                    // REINICIA A ANIMACAO IDLE
+                    quadroIdle = 0;
+                    tempoAnimacaoIdle = 0;
+                }
+                else {
+
+                    // REINICIA A ANIMACAO WALK
+                    quadroWalk = 0;
+                    tempoAnimacaoWalk = 0;
+
+                    // ANIMACAO IDLE
+                    if (estaNoChao) {
+
+                        tempoAnimacaoIdle += 1.0 / 60.0;
+
+                        if (tempoAnimacaoIdle >= 0.7) {
+                            quadroIdle = (quadroIdle == 0) ? 1 : 0;
+                            tempoAnimacaoIdle = 0;
+                        }
+                    }
+                    else {
+                        quadroIdle = 0;
+                        tempoAnimacaoIdle = 0;
+                    }
+                }
+
 
                 // VERIFICA PROXIMIDADE DOS OBJETOS HISTORICOS
                 pertoDoObjeto = false;
@@ -1117,6 +1241,14 @@ int main()
                         estaNoChao = true;
                     }
                 }
+
+                //DETECTA ATERRIZAGEM
+                if (personagemPulando && estaNoChao) {
+                    personagemPulando = false;
+                    quadroJump = 2;
+                    tempoAnimacaoJump = 0;
+                }
+
                 // PERDE VIDA AO CAIR DA TELA
                 if (posicaoY > 720) {
                     if (!invulneravel) {
@@ -1542,7 +1674,12 @@ int main()
                 desenhar_personagem(
                     posicaoX, posicaoY,
                     larguraPersonagem, alturaPersonagem,
-                    cameraX, personagemVisivel
+                    cameraX, personagemVisivel,
+                    spriteIdle, quadroIdle,
+                    spriteWalk, quadroWalk,
+                    spriteJump, quadroJump,
+                    personagemAndando, personagemPulando,
+                    olhandoEsquerda
                 );
 
                 for (int i = 0; i < 3; i++) {
@@ -1803,6 +1940,18 @@ int main()
 
     if (imagemPergaminho != NULL) {
         al_destroy_bitmap(imagemPergaminho);
+    }
+
+    if (spriteIdle != NULL) {
+        al_destroy_bitmap(spriteIdle);
+    }
+
+    if (spriteWalk != NULL) {
+        al_destroy_bitmap(spriteWalk);
+    }
+
+    if (spriteJump != NULL) {
+        al_destroy_bitmap(spriteJump);
     }
 
     if (fundoAtual != NULL) {
