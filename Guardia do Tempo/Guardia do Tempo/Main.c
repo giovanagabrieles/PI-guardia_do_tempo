@@ -323,6 +323,9 @@ int main()
     ALLEGRO_BITMAP* imagemEscudo = NULL;
     ALLEGRO_BITMAP* imagemPergaminho = NULL;
 
+    // SPRITE DA PERSONAGEM
+    ALLEGRO_BITMAP* spriteIdle = NULL;
+
     trocar_fundo(1, &fundoAtual);
 
     // CARREGA OS OBJETOS HISTORICOS DO EGITO
@@ -333,6 +336,10 @@ int main()
     imagemShaduf = al_load_bitmap("assets/egito/objetos/shaduf.png");
 
 
+    if (!imagemPapiro || !imagemVasoCanopico || !imagemShaduf) {
+        printf("Erro ao carregar uma ou mais imagens dos objetos do Egito!\n");
+    }
+
     // CARREGA OS OBJETOS HISTORICOS DA GRECIA
     imagemAnfora = al_load_bitmap("assets/grecia/Objetos/anfora.png");
     imagemEscudo = al_load_bitmap("assets/grecia/Objetos/escudo.png");
@@ -342,12 +349,15 @@ int main()
         printf("Erro ao carregar uma ou mais imagens dos objetos da Grecia!\n");
     }
 
-   
+    // CARREGA SPRITE DA PERSONAGEM
+    spriteIdle = al_load_bitmap(
+        "assets/personagem/idle.png"
+    );
 
-
-    if (!imagemPapiro || !imagemVasoCanopico || !imagemShaduf) {
-        printf("Erro ao carregar uma ou mais imagens dos objetos do Egito!\n");
+    if (spriteIdle == NULL) {
+        printf("Erro ao carregar sprite da personagem!\n");
     }
+
 
     ALLEGRO_FONT* fonte = al_load_ttf_font("arial.ttf", 22, 0);
     ALLEGRO_FONT* titulo = al_load_ttf_font("arial.ttf", 42, 0);
@@ -381,6 +391,9 @@ int main()
     float gravidade = 0.5;
     float larguraPersonagem = 30;
     float alturaPersonagem = 40;
+    // ANIMACAO IDLE DA PERSONAGEM
+    int quadroIdle = 0;
+    float tempoAnimacaoIdle = 0;
 
 
     // OBJETOS HISTORICOS
@@ -1055,6 +1068,27 @@ int main()
                 ALLEGRO_KEYBOARD_STATE teclado;
                 al_get_keyboard_state(&teclado);
 
+                // CONTROLE DA ANIMACAO IDLE
+                bool personagemParado =
+                    !al_key_down(&teclado, ALLEGRO_KEY_A) &&
+                    !al_key_down(&teclado, ALLEGRO_KEY_LEFT) &&
+                    !al_key_down(&teclado, ALLEGRO_KEY_D) &&
+                    !al_key_down(&teclado, ALLEGRO_KEY_RIGHT);
+
+                if (personagemParado && estaNoChao) {
+
+                    tempoAnimacaoIdle += 1.0 / 60.0;
+
+                    if (tempoAnimacaoIdle >= 0.7) {
+                        quadroIdle = (quadroIdle == 0) ? 1 : 0;
+                        tempoAnimacaoIdle = 0;
+                    }
+                }
+                else {
+                    quadroIdle = 0;
+                    tempoAnimacaoIdle = 0;
+                }
+
                 if (al_key_down(&teclado, ALLEGRO_KEY_A) ||
                     al_key_down(&teclado, ALLEGRO_KEY_LEFT))
                     posicaoX -= velocidadeHorizontal;
@@ -1542,7 +1576,7 @@ int main()
                 desenhar_personagem(
                     posicaoX, posicaoY,
                     larguraPersonagem, alturaPersonagem,
-                    cameraX, personagemVisivel
+                    cameraX, personagemVisivel, spriteIdle, quadroIdle
                 );
 
                 for (int i = 0; i < 3; i++) {
@@ -1803,6 +1837,10 @@ int main()
 
     if (imagemPergaminho != NULL) {
         al_destroy_bitmap(imagemPergaminho);
+    }
+
+    if (spriteIdle != NULL) {
+        al_destroy_bitmap(spriteIdle);
     }
 
     if (fundoAtual != NULL) {
