@@ -1792,6 +1792,19 @@ int main()
         al_destroy_bitmap(imagemShaduf);
     }
 
+    // LIBERA AS IMAGENS DOS OBJETOS DA GRECIA
+    if (imagemAnfora != NULL) {
+        al_destroy_bitmap(imagemAnfora);
+    }
+
+    if (imagemEscudo != NULL) {
+        al_destroy_bitmap(imagemEscudo);
+    }
+
+    if (imagemPergaminho != NULL) {
+        al_destroy_bitmap(imagemPergaminho);
+    }
+
     if (fundoAtual != NULL) {
         al_destroy_bitmap(fundoAtual);
     }
