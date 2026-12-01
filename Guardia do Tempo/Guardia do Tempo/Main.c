@@ -123,7 +123,7 @@ void carregar_fase(
         plataformas[12] = (plataforma){ 1710, 460, 190, 25 };
         plataformas[13] = (plataforma){ 1880, 570, 190, 25 };
 
-        plataformas[14] = (plataforma){ 2050, 480, 300, 35 };
+        plataformas[14] = (plataforma){ 2050, 480, 350, 35 };
 
 
         // Plataformas adicionais: rotas alternativas elevadas
@@ -327,20 +327,41 @@ int main()
     ALLEGRO_BITMAP* spriteIdle = NULL;
     ALLEGRO_BITMAP* spriteWalk = NULL;
     ALLEGRO_BITMAP* spriteJump = NULL;
+    
+    // SPRITES DO ANUBIS
+    ALLEGRO_BITMAP* spriteAnubisIdle = NULL;
+    ALLEGRO_BITMAP* spriteAnubisAttack = NULL;
+
+    // SPRITES DO MINOTAURO
+    ALLEGRO_BITMAP* spriteMinotauroIdle = NULL;
+    ALLEGRO_BITMAP* spriteMinotauroAttack = NULL;
+
+    // CONTROLE DA ANIMACAO IDLE DO ANUBIS
+    int quadroAnubisIdle = 0;
+    float tempoAnimacaoAnubisIdle = 0;
+    // CONTROLE DA ANIMACAO DE ATAQUE DO ANUBIS
+    bool anubisAtacando = false;
+    float tempoAnimacaoAnubisAtaque = 0;
+
+    // CONTROLE DA ANIMACAO IDLE DO MINOTAURO
+    int quadroMinotauroIdle = 0;
+    float tempoAnimacaoMinotauroIdle = 0;
+
+    // CONTROLE DA ANIMACAO DE ATAQUE DO MINOTAURO
+    bool minotauroAtacando = false;
+    float tempoAnimacaoMinotauroAtaque = 0;
 
     trocar_fundo(1, &fundoAtual);
 
     // CARREGA OS OBJETOS HISTORICOS DO EGITO
     imagemPapiro = al_load_bitmap("assets/egito/objetos/papiro.png" );
-
     imagemVasoCanopico = al_load_bitmap("assets/egito/objetos/vaso_canopico.png");
-
     imagemShaduf = al_load_bitmap("assets/egito/objetos/shaduf.png");
-
 
     if (!imagemPapiro || !imagemVasoCanopico || !imagemShaduf) {
         printf("Erro ao carregar uma ou mais imagens dos objetos do Egito!\n");
     }
+
 
     // CARREGA OS OBJETOS HISTORICOS DA GRECIA
     imagemAnfora = al_load_bitmap("assets/grecia/Objetos/anfora.png");
@@ -351,19 +372,17 @@ int main()
         printf("Erro ao carregar uma ou mais imagens dos objetos da Grecia!\n");
     }
 
+
     // CARREGA SPRITE DA PERSONAGEM
     spriteIdle = al_load_bitmap(
-        "assets/personagem/idle.png"
-    );
+        "assets/personagem/idle.png");
 
     if (spriteIdle == NULL) {
         printf("Erro ao carregar sprite da personagem!\n");
     }
 
     // CARREGA SPRITE DE CAMINHADA E PULO
-    spriteWalk = al_load_bitmap(
-        "assets/personagem/walk.png"
-    );
+    spriteWalk = al_load_bitmap( "assets/personagem/walk.png");
 
     if (spriteWalk == NULL) {
         printf("Erro ao carregar sprite de caminhada!\n");
@@ -373,6 +392,22 @@ int main()
 
     if (spriteJump == NULL) {
         printf("Erro ao carregar sprite Jump!\n");
+    }
+
+    // CARREGA OS SPRITES DO ANUBIS
+    spriteAnubisIdle = al_load_bitmap("assets/egito/anubis/idle.png");
+    spriteAnubisAttack = al_load_bitmap("assets/egito/anubis/attack.png");
+
+    if (spriteAnubisIdle == NULL || spriteAnubisAttack == NULL) {
+        printf("Erro ao carregar os sprites do Anubis!\n");
+    }
+
+    // CARREGA OS SPRITES DO MINOTAURO
+    spriteMinotauroIdle = al_load_bitmap("assets/grecia/minotauro/idle.png");
+    spriteMinotauroAttack = al_load_bitmap("assets/grecia/minotauro/attack.png");
+
+    if (spriteMinotauroIdle == NULL || spriteMinotauroAttack == NULL) {
+        printf("Erro ao carregar os sprites do Minotauro!\n");
     }
 
     ALLEGRO_FONT* fonte = al_load_ttf_font("arial.ttf", 22, 0);
@@ -995,6 +1030,50 @@ int main()
                     }
                 }
 
+                // CONTROLA A DURACAO DA ANIMACAO DE ATAQUE
+                if (anubisAtacando) {
+
+                    tempoAnimacaoAnubisAtaque += 1.0 / 60.0;
+
+                    if (tempoAnimacaoAnubisAtaque >= 0.8) {
+                        anubisAtacando = false;
+                        tempoAnimacaoAnubisAtaque = 0;
+                    }
+                }
+
+                // CONTROLA A DURACAO DO ATAQUE DO MINOTAURO
+                if (minotauroAtacando) {
+
+                    tempoAnimacaoMinotauroAtaque += 1.0 / 60.0;
+
+                    if (tempoAnimacaoMinotauroAtaque >= 0.8) {
+                        minotauroAtacando = false;
+                        tempoAnimacaoMinotauroAtaque = 0;
+                    }
+                }
+
+                // ANIMACAO IDLE DO ANUBIS
+                if (faseAtual == 1) {
+
+                    tempoAnimacaoAnubisIdle += 1.0 / 60.0;
+
+                    if (tempoAnimacaoAnubisIdle >= 0.7) {
+                        quadroAnubisIdle = (quadroAnubisIdle + 1) % 2;
+                        tempoAnimacaoAnubisIdle = 0;
+                    }
+                }
+
+                // ANIMACAO IDLE DO MINOTAURO
+                if (faseAtual == 2) {
+
+                    tempoAnimacaoMinotauroIdle += 1.0 / 60.0;
+
+                    if (tempoAnimacaoMinotauroIdle >= 0.7) {
+                        quadroMinotauroIdle = (quadroMinotauroIdle + 1) % 2;
+                        tempoAnimacaoMinotauroIdle = 0;
+                    }
+                }
+
                 // ATAQUES DO CHEFE
                 if (chefeDesbloqueado && !mostrarInformacao && !mostrarDialogoChefe) {
 
@@ -1030,6 +1109,16 @@ int main()
                                         (dy / distancia) * velocidadeAtaqueChefe;
 
                                     ataquesChefe[i].ativo = true;
+
+                                    // INICIA A ANIMACAO DE ATAQUE DO CHEFE
+                                    if (faseAtual == 1) {
+                                        anubisAtacando = true;
+                                        tempoAnimacaoAnubisAtaque = 0;
+                                    }
+                                    else if (faseAtual == 2) {
+                                        minotauroAtacando = true;
+                                        tempoAnimacaoMinotauroAtaque = 0;
+                                    }
                                 }
 
                                 tempoAtaqueChefe = 0;
@@ -1614,36 +1703,98 @@ int main()
                 );
 
                 // DESENHA O CHEFE DA FASE ATUAL
-                ALLEGRO_COLOR corChefe;
 
-                if (!chefeDesbloqueado) {
-                    corChefe = al_map_rgb(80, 80, 80);
+                // DESENHA O CHEFE DA FASE ATUAL
+
+                // DESENHA O ANUBIS
+                if (faseAtual == 1 && spriteAnubisIdle != NULL) {
+
+                    if (anubisAtacando && spriteAnubisAttack != NULL) {
+
+                        al_draw_scaled_bitmap(
+                            spriteAnubisAttack,
+                            0, 0,
+                            335, 512,
+                            chefeX - cameraX - 59,
+                            chefeY - 185,
+                            141, 226,
+                            0
+                        );
+
+                    }
+                    else {
+
+                        int origemX = quadroAnubisIdle * 215;
+
+                        al_draw_scaled_bitmap(
+                            spriteAnubisIdle,
+                            origemX, 0,
+                            215, 512,
+                            chefeX - cameraX - 31,
+                            chefeY - 185,
+                            92, 226,
+                            0
+                        );
+                    }
                 }
-                else if (faseAtual == 1) {
-                    // Anubis: roxo
-                    corChefe = al_map_rgb(120, 20, 150);
+
+                // DESENHA O MINOTAURO
+                else if (faseAtual == 2 && spriteMinotauroIdle != NULL) {
+
+                    if (minotauroAtacando && spriteMinotauroAttack != NULL) {
+
+                        al_draw_scaled_bitmap(spriteMinotauroAttack,
+                            0, 0, 260, 422,
+                            chefeX - cameraX - 130, chefeY - 263,
+                            179, 290, 0);
+
+                    }
+                    else {
+
+                        int origemX = quadroMinotauroIdle * 185;
+
+                        int larguraQuadro = 185;
+
+                        if (quadroMinotauroIdle == 1) {
+                            larguraQuadro = 186;
+                        }
+
+                        al_draw_scaled_bitmap(spriteMinotauroIdle,
+                            origemX, 0, larguraQuadro, 422,
+                            chefeX - cameraX - 103, chefeY - 263,
+                            127, 290, 0);
+                    }
                 }
+
+                // DESENHO PROVISORIO CASO A IMAGEM NAO SEJA CARREGADA
                 else {
-                    // Minotauro: marrom-avermelhado
-                    corChefe = al_map_rgb(150, 60, 40);
+
+                    ALLEGRO_COLOR corChefe;
+
+                    if (!chefeDesbloqueado) {
+                        corChefe = al_map_rgb(80, 80, 80);
+                    }
+                    else {
+                        corChefe = al_map_rgb(150, 60, 40);
+                    }
+
+                    al_draw_filled_rectangle(
+                        chefeX - cameraX,
+                        chefeY,
+                        chefeX + larguraChefe - cameraX,
+                        chefeY + alturaChefe,
+                        corChefe
+                    );
+
+                    al_draw_rectangle(
+                        chefeX - cameraX,
+                        chefeY,
+                        chefeX + larguraChefe - cameraX,
+                        chefeY + alturaChefe,
+                        al_map_rgb(255, 200, 0),
+                        2
+                    );
                 }
-
-                al_draw_filled_rectangle(
-                    chefeX - cameraX,
-                    chefeY,
-                    chefeX + larguraChefe - cameraX,
-                    chefeY + alturaChefe,
-                    corChefe
-                );
-
-                al_draw_rectangle(
-                    chefeX - cameraX,
-                    chefeY,
-                    chefeX + larguraChefe - cameraX,
-                    chefeY + alturaChefe,
-                    al_map_rgb(255, 200, 0),
-                    2
-                );
 
                 // DESENHA OS ATAQUES DO CHEFE
                 for (int i = 0; i < MAX_ATAQUES_CHEFE; i++) {
@@ -1952,6 +2103,24 @@ int main()
 
     if (spriteJump != NULL) {
         al_destroy_bitmap(spriteJump);
+    }
+
+    // LIBERA OS SPRITES DO ANUBIS
+    if (spriteAnubisIdle != NULL) {
+        al_destroy_bitmap(spriteAnubisIdle);
+    }
+
+    if (spriteAnubisAttack != NULL) {
+        al_destroy_bitmap(spriteAnubisAttack);
+    }
+
+    // LIBERA OS SPRITES DO MINOTAURO
+    if (spriteMinotauroIdle != NULL) {
+        al_destroy_bitmap(spriteMinotauroIdle);
+    }
+
+    if (spriteMinotauroAttack != NULL) {
+        al_destroy_bitmap(spriteMinotauroAttack);
     }
 
     if (fundoAtual != NULL) {
