@@ -283,7 +283,7 @@ void trocar_fundo(int faseAtual, ALLEGRO_BITMAP** fundoAtual) {
 
 int main()
 {
-
+    //SOM AMBIENTE
     float volumeMusica = 0.5;
 
     ALLEGRO_AUDIO_STREAM* musicaMenu = NULL;
@@ -291,6 +291,11 @@ int main()
     ALLEGRO_AUDIO_STREAM* musicaGrecia = NULL;
 
     int musicaAtual = -1;
+
+    // EFEITOS SONOROS
+    ALLEGRO_SAMPLE* somPulo = NULL;
+    ALLEGRO_SAMPLE* somDano = NULL;
+    ALLEGRO_SAMPLE* somDisparo = NULL;
 
     // INICIALIZACAO DO ALLEGRO
     al_init();
@@ -300,11 +305,33 @@ int main()
     al_init_font_addon();
     al_init_ttf_addon();
     al_init_image_addon();
-    al_install_audio();
-    al_init_acodec_addon();
-    al_reserve_samples(10);
 
-    
+    // INICIALIZACAO DO AUDIO
+    if (!al_install_audio()) {
+        printf("ERRO: nao foi possivel inicializar o audio!\n");
+    }
+
+    if (!al_init_acodec_addon()) {
+        printf("ERRO: nao foi possivel inicializar os codecs de audio!\n");
+    }
+
+    if (!al_reserve_samples(10)) {
+        printf("ERRO: nao foi possivel reservar canais de audio!\n");
+    }
+
+    // CARREGA OS EFEITOS SONOROS
+    somPulo = al_load_sample("assets/sons/pulo.wav");
+    somDano = al_load_sample("assets/sons/dano.wav");
+    somDisparo = al_load_sample("assets/sons/disparo.wav");
+
+    if (!somPulo || !somDano || !somDisparo) {
+        printf("Erro ao carregar um ou mais efeitos sonoros!\n");
+    }
+
+    // VERIFICA SE OS SONS FORAM CARREGADOS
+    if (!somPulo || !somDano || !somDisparo) {
+        printf("Erro ao carregar os efeitos sonoros!\n");
+    }
 
     // JANELA: mantida em 1280 x 720
     ALLEGRO_DISPLAY* display = al_create_display(1280, 720);
@@ -771,6 +798,12 @@ int main()
                     personagemPulando = true;
                     quadroJump = 0;
                     tempoAnimacaoJump = 0;
+
+                    // SOM DE PULO
+                    if (somPulo != NULL) {
+                        al_play_sample(somPulo, 1.0, 0.0, 1.0,
+                            ALLEGRO_PLAYMODE_ONCE, NULL);
+                    }
                 }
 
                 if (evento.keyboard.keycode == ALLEGRO_KEY_ESCAPE)
@@ -1110,6 +1143,12 @@ int main()
 
                                     ataquesChefe[i].ativo = true;
 
+                                    // SOM DE DISPARO DO CHEFE
+                                    if (somDisparo != NULL) {
+                                        al_play_sample(somDisparo, 1.0, 0.0, 1.0,
+                                            ALLEGRO_PLAYMODE_ONCE, NULL);
+                                    }
+
                                     // INICIA A ANIMACAO DE ATAQUE DO CHEFE
                                     if (faseAtual == 1) {
                                         anubisAtacando = true;
@@ -1159,6 +1198,11 @@ int main()
                             if (!invulneravel) {
 
                                 vidas--;
+                                // SOM DE DANO
+                                if (somDano != NULL) {
+                                    al_play_sample(somDano, 1.0, 0.0, 1.0,
+                                        ALLEGRO_PLAYMODE_ONCE, NULL);
+                                }
                                 pontuacao -= 100;
 
                                 if (pontuacao < 0) {
@@ -1342,6 +1386,12 @@ int main()
                 if (posicaoY > 720) {
                     if (!invulneravel) {
                         vidas--;
+
+                        // SOM DE DANO
+                        if (somDano != NULL) {
+                            al_play_sample(somDano, 1.0, 0.0, 1.0,
+                                ALLEGRO_PLAYMODE_ONCE, NULL);
+                        }
                         pontuacao -= 100;
 
                         if (pontuacao < 0) {
@@ -1366,6 +1416,11 @@ int main()
                         posicaoY + alturaPersonagem > obstaculos[i].y &&
                         posicaoY < obstaculos[i].y + obstaculos[i].altura) {
                         vidas--;
+                        // SOM DE DANO
+                        if (somDano != NULL) {
+                            al_play_sample(somDano, 1.0, 0.0, 1.0,
+                                ALLEGRO_PLAYMODE_ONCE, NULL);
+                        }
                         pontuacao -= 100;
 
                         if (pontuacao < 0) {
@@ -2066,6 +2121,41 @@ int main()
     // FINALIZACAO E LIBERACAO DE RECURSOS
     al_destroy_timer(timer);
     al_destroy_event_queue(fila);
+
+    // LIBERA OS EFEITOS SONOROS
+    if (somPulo != NULL) {
+        al_destroy_sample(somPulo);
+    }
+
+    if (somDano != NULL) {
+        al_destroy_sample(somDano);
+    }
+
+    if (somDisparo != NULL) {
+        al_destroy_sample(somDisparo);
+    }
+    
+    // LIBERA AS MUSICAS
+    if (musicaMenu != NULL) {
+        al_set_audio_stream_playing(musicaMenu, false);
+        al_detach_audio_stream(musicaMenu);
+        al_destroy_audio_stream(musicaMenu);
+    }
+
+    if (musicaEgito != NULL) {
+        al_set_audio_stream_playing(musicaEgito, false);
+        al_detach_audio_stream(musicaEgito);
+        al_destroy_audio_stream(musicaEgito);
+    }
+
+    if (musicaGrecia != NULL) {
+        al_set_audio_stream_playing(musicaGrecia, false);
+        al_detach_audio_stream(musicaGrecia);
+        al_destroy_audio_stream(musicaGrecia);
+    }
+
+    // FINALIZA O SISTEMA DE AUDIO
+    al_uninstall_audio();
    
     // LIBERA AS IMAGENS DOS OBJETOS DO EGITO
     if (imagemPapiro != NULL) {
