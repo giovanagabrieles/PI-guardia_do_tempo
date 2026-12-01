@@ -332,12 +332,24 @@ int main()
     ALLEGRO_BITMAP* spriteAnubisIdle = NULL;
     ALLEGRO_BITMAP* spriteAnubisAttack = NULL;
 
+    // SPRITES DO MINOTAURO
+    ALLEGRO_BITMAP* spriteMinotauroIdle = NULL;
+    ALLEGRO_BITMAP* spriteMinotauroAttack = NULL;
+
     // CONTROLE DA ANIMACAO IDLE DO ANUBIS
     int quadroAnubisIdle = 0;
     float tempoAnimacaoAnubisIdle = 0;
     // CONTROLE DA ANIMACAO DE ATAQUE DO ANUBIS
     bool anubisAtacando = false;
     float tempoAnimacaoAnubisAtaque = 0;
+
+    // CONTROLE DA ANIMACAO IDLE DO MINOTAURO
+    int quadroMinotauroIdle = 0;
+    float tempoAnimacaoMinotauroIdle = 0;
+
+    // CONTROLE DA ANIMACAO DE ATAQUE DO MINOTAURO
+    bool minotauroAtacando = false;
+    float tempoAnimacaoMinotauroAtaque = 0;
 
     trocar_fundo(1, &fundoAtual);
 
@@ -388,6 +400,14 @@ int main()
 
     if (spriteAnubisIdle == NULL || spriteAnubisAttack == NULL) {
         printf("Erro ao carregar os sprites do Anubis!\n");
+    }
+
+    // CARREGA OS SPRITES DO MINOTAURO
+    spriteMinotauroIdle = al_load_bitmap("assets/grecia/minotauro/idle.png");
+    spriteMinotauroAttack = al_load_bitmap("assets/grecia/minotauro/attack.png");
+
+    if (spriteMinotauroIdle == NULL || spriteMinotauroAttack == NULL) {
+        printf("Erro ao carregar os sprites do Minotauro!\n");
     }
 
     ALLEGRO_FONT* fonte = al_load_ttf_font("arial.ttf", 22, 0);
@@ -1021,6 +1041,17 @@ int main()
                     }
                 }
 
+                // CONTROLA A DURACAO DO ATAQUE DO MINOTAURO
+                if (minotauroAtacando) {
+
+                    tempoAnimacaoMinotauroAtaque += 1.0 / 60.0;
+
+                    if (tempoAnimacaoMinotauroAtaque >= 0.8) {
+                        minotauroAtacando = false;
+                        tempoAnimacaoMinotauroAtaque = 0;
+                    }
+                }
+
                 // ANIMACAO IDLE DO ANUBIS
                 if (faseAtual == 1) {
 
@@ -1029,6 +1060,17 @@ int main()
                     if (tempoAnimacaoAnubisIdle >= 0.7) {
                         quadroAnubisIdle = (quadroAnubisIdle + 1) % 2;
                         tempoAnimacaoAnubisIdle = 0;
+                    }
+                }
+
+                // ANIMACAO IDLE DO MINOTAURO
+                if (faseAtual == 2) {
+
+                    tempoAnimacaoMinotauroIdle += 1.0 / 60.0;
+
+                    if (tempoAnimacaoMinotauroIdle >= 0.7) {
+                        quadroMinotauroIdle = (quadroMinotauroIdle + 1) % 2;
+                        tempoAnimacaoMinotauroIdle = 0;
                     }
                 }
 
@@ -1068,10 +1110,14 @@ int main()
 
                                     ataquesChefe[i].ativo = true;
 
-                                    // INICIA A ANIMACAO DE ATAQUE DO ANUBIS
+                                    // INICIA A ANIMACAO DE ATAQUE DO CHEFE
                                     if (faseAtual == 1) {
                                         anubisAtacando = true;
                                         tempoAnimacaoAnubisAtaque = 0;
+                                    }
+                                    else if (faseAtual == 2) {
+                                        minotauroAtacando = true;
+                                        tempoAnimacaoMinotauroAtaque = 0;
                                     }
                                 }
 
@@ -1658,39 +1704,69 @@ int main()
 
                 // DESENHA O CHEFE DA FASE ATUAL
 
+                // DESENHA O CHEFE DA FASE ATUAL
+
                 // DESENHA O ANUBIS
                 if (faseAtual == 1 && spriteAnubisIdle != NULL) {
 
                     if (anubisAtacando && spriteAnubisAttack != NULL) {
 
-                        // DESENHA A ANIMACAO DE ATAQUE
                         al_draw_scaled_bitmap(
                             spriteAnubisAttack,
                             0, 0,
                             335, 512,
-                            chefeX - cameraX - 49,
-                            chefeY - 155,
-                            128, 195,
+                            chefeX - cameraX - 59,
+                            chefeY - 185,
+                            141, 226,
                             0
                         );
 
                     }
                     else {
 
-                        // DESENHA A ANIMACAO IDLE
                         int origemX = quadroAnubisIdle * 215;
 
                         al_draw_scaled_bitmap(
                             spriteAnubisIdle,
                             origemX, 0,
                             215, 512,
-                            chefeX - cameraX - 25,
-                            chefeY - 155,
-                            80, 195,
+                            chefeX - cameraX - 31,
+                            chefeY - 185,
+                            92, 226,
                             0
                         );
                     }
                 }
+
+                // DESENHA O MINOTAURO
+                else if (faseAtual == 2 && spriteMinotauroIdle != NULL) {
+
+                    if (minotauroAtacando && spriteMinotauroAttack != NULL) {
+
+                        al_draw_scaled_bitmap(spriteMinotauroAttack,
+                            0, 0, 260, 422,
+                            chefeX - cameraX - 130, chefeY - 263,
+                            179, 290, 0);
+
+                    }
+                    else {
+
+                        int origemX = quadroMinotauroIdle * 185;
+
+                        int larguraQuadro = 185;
+
+                        if (quadroMinotauroIdle == 1) {
+                            larguraQuadro = 186;
+                        }
+
+                        al_draw_scaled_bitmap(spriteMinotauroIdle,
+                            origemX, 0, larguraQuadro, 422,
+                            chefeX - cameraX - 103, chefeY - 263,
+                            127, 290, 0);
+                    }
+                }
+
+                // DESENHO PROVISORIO CASO A IMAGEM NAO SEJA CARREGADA
                 else {
 
                     ALLEGRO_COLOR corChefe;
@@ -2036,6 +2112,15 @@ int main()
 
     if (spriteAnubisAttack != NULL) {
         al_destroy_bitmap(spriteAnubisAttack);
+    }
+
+    // LIBERA OS SPRITES DO MINOTAURO
+    if (spriteMinotauroIdle != NULL) {
+        al_destroy_bitmap(spriteMinotauroIdle);
+    }
+
+    if (spriteMinotauroAttack != NULL) {
+        al_destroy_bitmap(spriteMinotauroAttack);
     }
 
     if (fundoAtual != NULL) {
