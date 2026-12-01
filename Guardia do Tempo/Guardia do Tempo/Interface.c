@@ -52,21 +52,26 @@ void desenhar_tela_menu(ALLEGRO_BITMAP* fundoMenu,
         );
     }
 
-    al_draw_text(titulo, al_map_rgb(0, 0, 255),
-        640, 120, ALLEGRO_ALIGN_CENTER, "GUARDIA DO TEMPO");
+    // TITULO DO JOGO
 
+    al_draw_text(titulo, al_map_rgb(97, 53, 16),
+        640, 120, ALLEGRO_ALIGN_CENTER, "GUARDIÃ DO TEMPO");
+
+    // BOTAO NOVO JOGO
     desenhar_botao(botaoX, 250, botaoLargura, botaoAltura,
-        "NOVO JOGO", fonte, al_map_rgb(0, 0, 255));
+        "NOVO JOGO", fonte, al_map_rgb(23, 60, 80));
 
+    // BOTAO SAIR
     desenhar_botao(botaoX, 340, botaoLargura, botaoAltura,
-        "SAIR", fonte, al_map_rgb(0, 0, 255));
+        "SAIR", fonte, al_map_rgb(23, 60, 80));
 
+   
     // CONTROLES DE VOLUME
-    desenhar_botao_volume(botaoX + botaoLargura / 4,
-        452.5, 22.5, "-", fonte, al_map_rgb(180, 50, 50));
+    desenhar_botao_volume(520,
+        490, 22, "-", fonte, al_map_rgb(180, 50, 50));
 
-    desenhar_botao_volume(botaoX + 3 * botaoLargura / 4,
-        452.5, 22.5, "+", fonte, al_map_rgb(50, 150, 50));
+    desenhar_botao_volume(760,
+        490, 22, "+", fonte, al_map_rgb(50, 150, 50));
 }
 
 // DESENHA A TELA DE PAUSA

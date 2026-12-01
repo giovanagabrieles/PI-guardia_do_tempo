@@ -449,6 +449,28 @@ int main()
     if (!fonte) fonte = al_create_builtin_font();
     if (!titulo) titulo = fonte;
 
+    // FONTES PERSONALIZADAS DO MENU
+    ALLEGRO_FONT* tituloMenu = al_load_ttf_font(
+        "assets/fontes/Uncial_Antiqua/UncialAntiqua-Regular.ttf",
+        68, 0
+    );
+
+    ALLEGRO_FONT* fonteMenu = al_load_ttf_font(
+        "assets/fontes/Cinzel/static/Cinzel-Bold.ttf",
+        26, 0
+    );
+
+    // FONTES ALTERNATIVAS CASO OCORRA ERRO NO CARREGAMENTO
+    if (tituloMenu == NULL) {
+        printf("Erro ao carregar a fonte Uncial Antiqua!\n");
+        tituloMenu = titulo;
+    }
+
+    if (fonteMenu == NULL) {
+        printf("Erro ao carregar a fonte Cinzel!\n");
+        fonteMenu = fonte;
+    }
+
     ALLEGRO_EVENT_QUEUE* fila = al_create_event_queue();
     ALLEGRO_TIMER* timer = al_create_timer(1.0 / 60);
 
@@ -467,6 +489,8 @@ int main()
     float botaoX = 490;
     float botaoLargura = 300;
     float botaoAltura = 60;
+
+   
 
     // VARIAVEIS DA GAMEPLAY (valores originais da equipe)
     float posicaoX = 50;
@@ -993,16 +1017,18 @@ int main()
 
             if (estado == MENU) {
 
-                if (clicou_botao(mx, my, botaoX, 430, botaoLargura / 2, 45)) {
+                if (clicou_botao(mx, my, 498, 468, 44, 44)) {
                     volumeMusica -= 0.1;
                     if (volumeMusica < 0.0)
                         volumeMusica = 0.0;
                 }
-                else if (clicou_botao(mx, my, botaoX + botaoLargura / 2, 430, botaoLargura / 2, 45)) {
+                else if (clicou_botao(mx, my, 738, 468, 44, 44)) {
                     volumeMusica += 0.1;
                     if (volumeMusica > 1.0)
                         volumeMusica = 1.0;
                 }
+
+
                 else if (clicou_botao(mx, my, botaoX, 250, botaoLargura, botaoAltura)) {
                     REINICIAR_PARTIDA();
                     estado = GAMEPLAY;
@@ -1487,16 +1513,16 @@ int main()
             if (estado == MENU) {
                 al_clear_to_color(al_map_rgb(190, 150, 210));
 
-                desenhar_tela_menu(fundoMenu, titulo, fonte,
+                desenhar_tela_menu(fundoMenu, tituloMenu, fonteMenu,
                     botaoX, botaoLargura, botaoAltura);
 
                 // CONTROLE DE VOLUME DO MENU
                 al_draw_textf(
-                    fonte,
+                    fonteMenu,
                     al_map_rgb(255, 255, 255),
-                    640, 415,
+                    640, 465,
                     ALLEGRO_ALIGN_CENTER,
-                    "Volume: %.0f%%",
+                    "VOLUME: %.0f%%",
                     volumeMusica * 100
                 );
             }
@@ -2284,7 +2310,21 @@ int main()
 
     al_destroy_display(display);
 
-    if (titulo != fonte) al_destroy_font(titulo);
+    // LIBERA AS FONTES DO MENU
+    if (tituloMenu != titulo && tituloMenu != fonte) {
+        al_destroy_font(tituloMenu);
+    }
+
+    if (fonteMenu != fonte && fonteMenu != titulo &&
+        fonteMenu != tituloMenu) {
+        al_destroy_font(fonteMenu);
+    }
+
+    // LIBERA AS FONTES ORIGINAIS
+    if (titulo != fonte) {
+        al_destroy_font(titulo);
+    }
+
     al_destroy_font(fonte);
 
     return 0;
