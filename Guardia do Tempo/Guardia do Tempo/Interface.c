@@ -36,11 +36,22 @@ bool clicou_botao(int mx, int my, float x, float y,
 }
 
 // DESENHA A TELA DE MENU PRINCIPAL
-void desenhar_tela_menu(ALLEGRO_FONT* titulo,
-    ALLEGRO_FONT* fonte, float botaoX,
-    float botaoLargura, float botaoAltura)
+void desenhar_tela_menu(ALLEGRO_BITMAP* fundoMenu,
+    ALLEGRO_FONT* titulo, ALLEGRO_FONT* fonte,
+    float botaoX, float botaoLargura, float botaoAltura){
+   
+    if (fundoMenu != NULL) {
+        al_draw_scaled_bitmap(
+            fundoMenu,
+            0, 0,
+            al_get_bitmap_width(fundoMenu),
+            al_get_bitmap_height(fundoMenu),
+            0, 0,
+            1280, 720,
+            0
+        );
+    }
 
-{
     al_draw_text(titulo, al_map_rgb(0, 0, 255),
         640, 120, ALLEGRO_ALIGN_CENTER, "GUARDIA DO TEMPO");
 

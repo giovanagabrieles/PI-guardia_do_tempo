@@ -339,6 +339,13 @@ int main()
 
     // CARREGA SOMENTE O FUNDO DA FASE INICIAL
     ALLEGRO_BITMAP* fundoAtual = NULL;
+    ALLEGRO_BITMAP* fundoMenu = NULL;
+
+    fundoMenu = al_load_bitmap("assets/menu/fundo_menu.png");
+
+    if (fundoMenu == NULL) {
+        printf("Erro ao carregar o fundo do menu!\n");
+    }
 
     // IMAGENS DOS OBJETOS HISTORICOS DO EGITO
     ALLEGRO_BITMAP* imagemPapiro = NULL;
@@ -1480,7 +1487,8 @@ int main()
             if (estado == MENU) {
                 al_clear_to_color(al_map_rgb(190, 150, 210));
 
-                desenhar_tela_menu(titulo, fonte, botaoX, botaoLargura, botaoAltura);
+                desenhar_tela_menu(fundoMenu, titulo, fonte,
+                    botaoX, botaoLargura, botaoAltura);
 
                 // CONTROLE DE VOLUME DO MENU
                 al_draw_textf(
@@ -2268,6 +2276,10 @@ int main()
 
     if (fundoAtual != NULL) {
         al_destroy_bitmap(fundoAtual);
+    }
+
+    if (fundoMenu != NULL) {
+        al_destroy_bitmap(fundoMenu);
     }
 
     al_destroy_display(display);
