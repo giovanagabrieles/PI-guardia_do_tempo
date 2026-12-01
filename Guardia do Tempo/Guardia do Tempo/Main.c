@@ -1851,31 +1851,84 @@ int main()
                     );
                 }
 
+
                 // DESENHA OS ATAQUES DO CHEFE
                 for (int i = 0; i < MAX_ATAQUES_CHEFE; i++) {
 
                     if (ataquesChefe[i].ativo) {
 
-                        // PROJETIL EM TOM VERMELHO
-                        al_draw_filled_rectangle(
-                            ataquesChefe[i].x - cameraX,
-                            ataquesChefe[i].y,
-                            ataquesChefe[i].x + 18 - cameraX,
-                            ataquesChefe[i].y + 18,
-                            al_map_rgb(220, 50, 40)
-                        );
+                        // CENTRO DO PROJETIL
+                        float centroX = ataquesChefe[i].x + 9 - cameraX;
+                        float centroY = ataquesChefe[i].y + 9;
 
-                        // CONTORNO DOURADO
-                        al_draw_rectangle(
-                            ataquesChefe[i].x - cameraX,
-                            ataquesChefe[i].y,
-                            ataquesChefe[i].x + 18 - cameraX,
-                            ataquesChefe[i].y + 18,
-                            al_map_rgb(255, 200, 0),
-                            2
-                        );
+                        // PROJETIL DO ANUBIS - ENERGIA EGIPCIA
+                        if (faseAtual == 1) {
+
+                            // BRILHO EXTERNO DOURADO
+                            al_draw_filled_circle(
+                                centroX, centroY,
+                                11,
+                                al_map_rgb(120, 75, 150)
+                            );
+
+                            // CONTORNO DOURADO
+                            al_draw_circle(
+                                centroX, centroY,
+                                10,
+                                al_map_rgb(255, 190, 65),
+                                2
+                            );
+
+                            // NUCLEO ROXO
+                            al_draw_filled_circle(
+                                centroX, centroY,
+                                6,
+                                al_map_rgb(155, 65, 220)
+                            );
+
+                            // CENTRO LUMINOSO
+                            al_draw_filled_circle(
+                                centroX - 2, centroY - 2,
+                                2,
+                                al_map_rgb(240, 200, 255)
+                            );
+                        }
+
+                        // PROJETIL DO MINOTAURO - ENERGIA GREGA
+                        else if (faseAtual == 2) {
+
+                            // BRILHO EXTERNO AZUL
+                            al_draw_filled_circle(
+                                centroX, centroY,
+                                11,
+                                al_map_rgb(40, 90, 150)
+                            );
+
+                            // CONTORNO AZUL-CLARO
+                            al_draw_circle(
+                                centroX, centroY,
+                                10,
+                                al_map_rgb(100, 210, 255),
+                                2
+                            );
+
+                            // NUCLEO VIOLETA
+                            al_draw_filled_circle(
+                                centroX, centroY,
+                                6,
+                                al_map_rgb(115, 85, 230)
+                            );
+
+                            // CENTRO LUMINOSO
+                            al_draw_filled_circle(
+                                centroX - 2, centroY - 2,
+                                2,
+                                al_map_rgb(210, 225, 255)
+                            );
+                        }
                     }
                 }
+
 
                 desenhar_personagem(
                     posicaoX, posicaoY,
