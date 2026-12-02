@@ -1547,8 +1547,8 @@ int main()
                 // CONTROLE DE VOLUME DO MENU
                 al_draw_textf(
                     fonteMenu,
-                    al_map_rgb(255, 255, 255),
-                    640, 465,
+                    al_map_rgb(97, 53, 16),
+                    640, 470,
                     ALLEGRO_ALIGN_CENTER,
                     "VOLUME: %.0f%%",
                     volumeMusica * 100
