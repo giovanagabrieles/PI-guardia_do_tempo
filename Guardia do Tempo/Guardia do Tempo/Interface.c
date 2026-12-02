@@ -130,15 +130,15 @@ void desenhar_tela_vitoria(
     al_clear_to_color(al_map_rgb(20, 30, 55));
 
     al_draw_text(titulo, al_map_rgb(255, 220, 0),
-        640, 90, ALLEGRO_ALIGN_CENTER, "PARABENS!");
+        640, 90, ALLEGRO_ALIGN_CENTER, "PARABÉNS!");
 
     al_draw_text(fonte, al_map_rgb(255, 255, 255),
         640, 155, ALLEGRO_ALIGN_CENTER,
-        "Voce completou toda a jornada!");
+        "Você completou toda a jornada!");
 
     al_draw_textf(fonte, al_map_rgb(255, 255, 255),
         640, 280, ALLEGRO_ALIGN_CENTER,
-        "Pontuacao final: %d", pontuacao);
+        "Pontuação final: %d", pontuacao);
 
     al_draw_textf(fonte, al_map_rgb(0, 180, 255),
         640, 330, ALLEGRO_ALIGN_CENTER,
@@ -173,11 +173,11 @@ void desenhar_tela_jornada_incompleta(
 
     al_draw_text(fonte, al_map_rgb(255, 255, 255),
         640, 190, ALLEGRO_ALIGN_CENTER,
-        "Voce nao cumpriu todos os requisitos.");
+        "Voce não cumpriu todos os requisitos.");
 
     al_draw_textf(fonte, al_map_rgb(255, 255, 255),
         640, 280, ALLEGRO_ALIGN_CENTER,
-        "Pontuacao: %d", pontuacao);
+        "Pontuação: %d", pontuacao);
 
     al_draw_textf(fonte, al_map_rgb(0, 180, 255),
         640, 330, ALLEGRO_ALIGN_CENTER,
