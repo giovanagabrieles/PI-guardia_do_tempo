@@ -471,6 +471,28 @@ int main()
         fonteMenu = fonte;
     }
 
+    // FONTES PERSONALIZADAS DO QUESTIONARIO
+    ALLEGRO_FONT* tituloQuestionario = al_load_ttf_font(
+        "assets/fontes/Cinzel_Decorative/CinzelDecorative-Bold.ttf",
+        28, 0
+    );
+
+    ALLEGRO_FONT* fonteQuestionario = al_load_ttf_font(
+        "assets/fontes/Cinzel/static/Cinzel-Regular.ttf",
+        24, 0
+    );
+
+    // FONTES ALTERNATIVAS
+    if (tituloQuestionario == NULL) {
+        printf("Erro ao carregar a fonte Cinzel Decorative!\n");
+        tituloQuestionario = titulo;
+    }
+
+    if (fonteQuestionario == NULL) {
+        printf("Erro ao carregar a fonte Cinzel!\n");
+        fonteQuestionario = fonte;
+    }
+
     ALLEGRO_EVENT_QUEUE* fila = al_create_event_queue();
     ALLEGRO_TIMER* timer = al_create_timer(1.0 / 60);
 
@@ -1533,7 +1555,7 @@ int main()
                 al_clear_to_color(al_map_rgb(30, 25, 50));
 
                 al_draw_text(
-                    titulo,
+                    tituloQuestionario,
                     al_map_rgb(255, 220, 0),
                     640, 80,
                     ALLEGRO_ALIGN_CENTER,
@@ -1543,7 +1565,7 @@ int main()
                 );
 
                 al_draw_textf(
-                    fonte,
+                    fonteQuestionario,
                     al_map_rgb(255, 255, 255),
                     640, 160,
                     ALLEGRO_ALIGN_CENTER,
@@ -1552,7 +1574,7 @@ int main()
                 );
 
                 al_draw_textf(
-                    fonte,
+                    fonteQuestionario,
                     al_map_rgb(255, 100, 100),
                     640, 195,
                     ALLEGRO_ALIGN_CENTER,
@@ -1576,7 +1598,7 @@ int main()
                     }
 
                     al_draw_multiline_text(
-                        fonte,
+                        fonteQuestionario,
                         al_map_rgb(255, 255, 255),
                         640, 230,
                         900, 35,
@@ -1586,7 +1608,7 @@ int main()
 
                     for (int i = 0; i < 3; i++) {
                         al_draw_textf(
-                            fonte,
+                            fonteQuestionario,
                             al_map_rgb(255, 220, 150),
                             640, 360 + i * 65,
                             ALLEGRO_ALIGN_CENTER,
@@ -1598,7 +1620,7 @@ int main()
                 }
 
                 al_draw_text(
-                    fonte,
+                    fonteQuestionario,
                     al_map_rgb(255, 255, 255),
                     640, 590,
                     ALLEGRO_ALIGN_CENTER,
@@ -1613,7 +1635,7 @@ int main()
                 }
 
                 al_draw_text(
-                    fonte,
+                    fonteQuestionario,
                     al_map_rgb(200, 200, 200),
                     640, 675,
                     ALLEGRO_ALIGN_CENTER,
@@ -1626,7 +1648,7 @@ int main()
                 al_clear_to_color(al_map_rgb(30, 25, 50));
 
                 al_draw_text(
-                    titulo,
+                    tituloQuestionario,
                     al_map_rgb(255, 220, 0),
                     640, 180,
                     ALLEGRO_ALIGN_CENTER,
@@ -1634,7 +1656,7 @@ int main()
                 );
 
                 al_draw_text(
-                    titulo,
+                    tituloQuestionario,
                     al_map_rgb(255, 255, 255),
                     640, 250,
                     ALLEGRO_ALIGN_CENTER,
@@ -2323,6 +2345,22 @@ int main()
     // LIBERA AS FONTES ORIGINAIS
     if (titulo != fonte) {
         al_destroy_font(titulo);
+    }
+
+    // LIBERA AS FONTES DO QUESTIONARIO
+    if (tituloQuestionario != titulo &&
+        tituloQuestionario != fonte &&
+        tituloQuestionario != tituloMenu &&
+        tituloQuestionario != fonteMenu) {
+        al_destroy_font(tituloQuestionario);
+    }
+
+    if (fonteQuestionario != fonte &&
+        fonteQuestionario != titulo &&
+        fonteQuestionario != tituloMenu &&
+        fonteQuestionario != fonteMenu &&
+        fonteQuestionario != tituloQuestionario) {
+        al_destroy_font(fonteQuestionario);
     }
 
     al_destroy_font(fonte);
