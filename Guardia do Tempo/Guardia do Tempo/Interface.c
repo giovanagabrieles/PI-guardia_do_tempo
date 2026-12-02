@@ -92,10 +92,10 @@ void desenhar_tela_pausa(ALLEGRO_FONT* titulo,
         "MENU PRINCIPAL", fonte, al_map_rgb(0, 0, 255));
 
     // CONTROLES DE VOLUME
-    desenhar_botao_volume(botaoX + botaoLargura / 4,
+    desenhar_botao_volume(botaoX + botaoLargura / 4 - 40,
         502.5, 22.5, "-", fonte, al_map_rgb(180, 50, 50));
 
-    desenhar_botao_volume(botaoX + 3 * botaoLargura / 4,
+    desenhar_botao_volume(botaoX + 3 * botaoLargura / 4 + 40,
         502.5, 22.5, "+", fonte, al_map_rgb(50, 150, 50));
 }
 

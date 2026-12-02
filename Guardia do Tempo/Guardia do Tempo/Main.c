@@ -472,25 +472,25 @@ int main()
     }
 
     // FONTES PERSONALIZADAS DO QUESTIONARIO
-    ALLEGRO_FONT* tituloQuestionario = al_load_ttf_font(
+    ALLEGRO_FONT* tituloCinzel = al_load_ttf_font(
         "assets/fontes/Cinzel_Decorative/CinzelDecorative-Bold.ttf",
         28, 0
     );
 
-    ALLEGRO_FONT* fonteQuestionario = al_load_ttf_font(
+    ALLEGRO_FONT* fonteCinzel = al_load_ttf_font(
         "assets/fontes/Cinzel/static/Cinzel-Regular.ttf",
         24, 0
     );
 
     // FONTES ALTERNATIVAS
-    if (tituloQuestionario == NULL) {
+    if (tituloCinzel == NULL) {
         printf("Erro ao carregar a fonte Cinzel Decorative!\n");
-        tituloQuestionario = titulo;
+        tituloCinzel = titulo;
     }
 
-    if (fonteQuestionario == NULL) {
+    if (fonteCinzel == NULL) {
         printf("Erro ao carregar a fonte Cinzel!\n");
-        fonteQuestionario = fonte;
+        fonteCinzel = fonte;
     }
 
     ALLEGRO_EVENT_QUEUE* fila = al_create_event_queue();
@@ -1062,12 +1062,18 @@ int main()
 
             else if (estado == PAUSA) {
 
-                if (clicou_botao(mx, my, botaoX, 480, botaoLargura / 2, 45)) {
+                if (clicou_botao(mx, my,
+                    botaoX + botaoLargura / 4 - 62.5,
+                    480, 45, 45)) {
+
                     volumeMusica -= 0.1;
                     if (volumeMusica < 0.0)
                         volumeMusica = 0.0;
                 }
-                else if (clicou_botao(mx, my, botaoX + botaoLargura / 2, 480, botaoLargura / 2, 45)) {
+                else if (clicou_botao(mx, my,
+                    botaoX + 3 * botaoLargura / 4 + 17.5,
+                    480, 45, 45)) {
+
                     volumeMusica += 0.1;
                     if (volumeMusica > 1.0)
                         volumeMusica = 1.0;
@@ -1555,7 +1561,7 @@ int main()
                 al_clear_to_color(al_map_rgb(30, 25, 50));
 
                 al_draw_text(
-                    tituloQuestionario,
+                    tituloCinzel,
                     al_map_rgb(255, 220, 0),
                     640, 80,
                     ALLEGRO_ALIGN_CENTER,
@@ -1565,7 +1571,7 @@ int main()
                 );
 
                 al_draw_textf(
-                    fonteQuestionario,
+                    fonteCinzel,
                     al_map_rgb(255, 255, 255),
                     640, 160,
                     ALLEGRO_ALIGN_CENTER,
@@ -1574,7 +1580,7 @@ int main()
                 );
 
                 al_draw_textf(
-                    fonteQuestionario,
+                    fonteCinzel,
                     al_map_rgb(255, 100, 100),
                     640, 195,
                     ALLEGRO_ALIGN_CENTER,
@@ -1598,7 +1604,7 @@ int main()
                     }
 
                     al_draw_multiline_text(
-                        fonteQuestionario,
+                        fonteCinzel,
                         al_map_rgb(255, 255, 255),
                         640, 230,
                         900, 35,
@@ -1608,7 +1614,7 @@ int main()
 
                     for (int i = 0; i < 3; i++) {
                         al_draw_textf(
-                            fonteQuestionario,
+                            fonteCinzel,
                             al_map_rgb(255, 220, 150),
                             640, 360 + i * 65,
                             ALLEGRO_ALIGN_CENTER,
@@ -1620,7 +1626,7 @@ int main()
                 }
 
                 al_draw_text(
-                    fonteQuestionario,
+                    fonteCinzel,
                     al_map_rgb(255, 255, 255),
                     640, 590,
                     ALLEGRO_ALIGN_CENTER,
@@ -1635,7 +1641,7 @@ int main()
                 }
 
                 al_draw_text(
-                    fonteQuestionario,
+                    fonteCinzel,
                     al_map_rgb(200, 200, 200),
                     640, 675,
                     ALLEGRO_ALIGN_CENTER,
@@ -1648,7 +1654,7 @@ int main()
                 al_clear_to_color(al_map_rgb(30, 25, 50));
 
                 al_draw_text(
-                    tituloQuestionario,
+                    tituloCinzel,
                     al_map_rgb(255, 220, 0),
                     640, 180,
                     ALLEGRO_ALIGN_CENTER,
@@ -1656,7 +1662,7 @@ int main()
                 );
 
                 al_draw_text(
-                    tituloQuestionario,
+                    tituloCinzel,
                     al_map_rgb(255, 255, 255),
                     640, 250,
                     ALLEGRO_ALIGN_CENTER,
@@ -2105,13 +2111,13 @@ int main()
                 }
 
                 if (estado == PAUSA) {
-                    desenhar_tela_pausa(titulo, fonte, botaoX, botaoLargura, botaoAltura);
+                    desenhar_tela_pausa(tituloCinzel, fonteCinzel, botaoX, botaoLargura, botaoAltura);
 
                     // CONTROLE DE VOLUME DA PAUSA
                     al_draw_textf(
-                        fonte,
+                        fonteCinzel,
                         al_map_rgb(255, 255, 255),
-                        640, 465,
+                        640, 485,
                         ALLEGRO_ALIGN_CENTER,
                         "Volume: %.0f%%",
                         volumeMusica * 100
@@ -2119,18 +2125,18 @@ int main()
                 }
 
                 else if (estado == DERROTA) {
-                    desenhar_tela_derrota(titulo, fonte, botaoX, botaoLargura, botaoAltura);
+                    desenhar_tela_derrota(tituloCinzel, fonteCinzel, botaoX, botaoLargura, botaoAltura);
                 }
                 else if (estado == VITORIA) {
                     desenhar_tela_vitoria(
-                        titulo, fonte,
+                        tituloCinzel, fonteCinzel,
                         botaoX, botaoLargura, botaoAltura,
                         pontuacao, fragmentosTemporais, vidas
                     );
                 }
                 else if (estado == JORNADA_INCOMPLETA) {
                     desenhar_tela_jornada_incompleta(
-                        titulo, fonte,
+                        tituloCinzel, fonteCinzel,
                         botaoX, botaoLargura, botaoAltura,
                         pontuacao, fragmentosTemporais, vidas
                     );
@@ -2348,19 +2354,19 @@ int main()
     }
 
     // LIBERA AS FONTES DO QUESTIONARIO
-    if (tituloQuestionario != titulo &&
-        tituloQuestionario != fonte &&
-        tituloQuestionario != tituloMenu &&
-        tituloQuestionario != fonteMenu) {
-        al_destroy_font(tituloQuestionario);
+    if (tituloCinzel != titulo &&
+        tituloCinzel != fonte &&
+        tituloCinzel != tituloMenu &&
+        tituloCinzel != fonteMenu) {
+        al_destroy_font(tituloCinzel);
     }
 
-    if (fonteQuestionario != fonte &&
-        fonteQuestionario != titulo &&
-        fonteQuestionario != tituloMenu &&
-        fonteQuestionario != fonteMenu &&
-        fonteQuestionario != tituloQuestionario) {
-        al_destroy_font(fonteQuestionario);
+    if (fonteCinzel != fonte &&
+        fonteCinzel != titulo &&
+        fonteCinzel != tituloMenu &&
+        fonteCinzel != fonteMenu &&
+        fonteCinzel != tituloCinzel) {
+        al_destroy_font(fonteCinzel);
     }
 
     al_destroy_font(fonte);
