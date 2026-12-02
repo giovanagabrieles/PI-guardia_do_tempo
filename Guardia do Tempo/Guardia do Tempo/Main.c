@@ -1,4 +1,8 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <windows.h>
+#include <shlobj.h>
 #include <stdbool.h>
 #include <math.h>
 
@@ -38,13 +42,44 @@ typedef struct {
 #define MAX_ATAQUES_CHEFE 5
 #define MAX_FRAGMENTOS_TEMPORAIS 2
 
+#define TAM_CAMINHO 1024
+
+void obter_caminho_recorde(char* caminho, size_t tamanho) {
+    char pastaAppData[TAM_CAMINHO];
+
+    if (SHGetFolderPathA(NULL, CSIDL_APPDATA, NULL,
+        SHGFP_TYPE_CURRENT, pastaAppData) != S_OK) {
+        caminho[0] = '\0';
+        return;
+    }
+
+    char pastaJogo[TAM_CAMINHO];
+
+    snprintf(pastaJogo, sizeof(pastaJogo),
+        "%s\\GuardiaoDoTempo", pastaAppData);
+
+    // Cria a pasta caso ainda não exista.
+    CreateDirectoryA(pastaJogo, NULL);
+
+    snprintf(caminho, tamanho,
+        "%s\\recorde.txt", pastaJogo);
+}
+
 int carregar_recorde() {
     FILE* arquivo = NULL;
     int recorde = 0;
+    char caminho[TAM_CAMINHO];
 
-    if (fopen_s(&arquivo, "recorde.txt", "r") == 0 && arquivo != NULL) {
+    obter_caminho_recorde(caminho, sizeof(caminho));
 
-        if (fscanf_s(arquivo, "%d", &recorde) != 1 || recorde < 0) {
+    if (caminho[0] == '\0')
+        return 0;
+
+    if (fopen_s(&arquivo, caminho, "r") == 0 &&
+        arquivo != NULL) {
+
+        if (fscanf_s(arquivo, "%d", &recorde) != 1 ||
+            recorde < 0) {
             recorde = 0;
         }
 
@@ -54,22 +89,29 @@ int carregar_recorde() {
     return recorde;
 }
 
-
 void atualizar_recorde(int pontuacao, int* recorde) {
-
     if (pontuacao > *recorde) {
-
         FILE* arquivo = NULL;
+        char caminho[TAM_CAMINHO];
 
-        if (fopen_s(&arquivo, "recorde.txt", "w") == 0 && arquivo != NULL) {
+        obter_caminho_recorde(caminho, sizeof(caminho));
 
-            fprintf(arquivo, "%d", pontuacao);
+        if (caminho[0] == '\0')
+            return;
+
+        if (fopen_s(&arquivo, caminho, "w") == 0 &&
+            arquivo != NULL) {
+
+            if (fprintf(arquivo, "%d", pontuacao) > 0) {
+                *recorde = pontuacao;
+            }
+
             fclose(arquivo);
-
-            *recorde = pontuacao;
         }
     }
 }
+
+
 
 void carregar_fase(
     int faseAtual,
