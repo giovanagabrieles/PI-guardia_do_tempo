@@ -13,9 +13,9 @@ bool clicou_botao(int mx, int my, float x, float y,
     float largura, float altura);
 
 // TELAS DO JOGO
-void desenhar_tela_menu(ALLEGRO_FONT* titulo,
-    ALLEGRO_FONT* fonte, float botaoX,
-    float botaoLargura, float botaoAltura);
+void desenhar_tela_menu(ALLEGRO_BITMAP* fundoMenu,
+    ALLEGRO_FONT* titulo, ALLEGRO_FONT* fonte,
+    float botaoX, float botaoLargura, float botaoAltura);
 
 void desenhar_tela_pausa(ALLEGRO_FONT* titulo,
     ALLEGRO_FONT* fonte, float botaoX,

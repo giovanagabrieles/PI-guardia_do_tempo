@@ -1,4 +1,8 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <windows.h>
+#include <shlobj.h>
 #include <stdbool.h>
 #include <math.h>
 
@@ -38,13 +42,44 @@ typedef struct {
 #define MAX_ATAQUES_CHEFE 5
 #define MAX_FRAGMENTOS_TEMPORAIS 2
 
+#define TAM_CAMINHO 1024
+
+void obter_caminho_recorde(char* caminho, size_t tamanho) {
+    char pastaAppData[TAM_CAMINHO];
+
+    if (SHGetFolderPathA(NULL, CSIDL_APPDATA, NULL,
+        SHGFP_TYPE_CURRENT, pastaAppData) != S_OK) {
+        caminho[0] = '\0';
+        return;
+    }
+
+    char pastaJogo[TAM_CAMINHO];
+
+    snprintf(pastaJogo, sizeof(pastaJogo),
+        "%s\\GuardiaoDoTempo", pastaAppData);
+
+    // Cria a pasta caso ainda não exista.
+    CreateDirectoryA(pastaJogo, NULL);
+
+    snprintf(caminho, tamanho,
+        "%s\\recorde.txt", pastaJogo);
+}
+
 int carregar_recorde() {
     FILE* arquivo = NULL;
     int recorde = 0;
+    char caminho[TAM_CAMINHO];
 
-    if (fopen_s(&arquivo, "recorde.txt", "r") == 0 && arquivo != NULL) {
+    obter_caminho_recorde(caminho, sizeof(caminho));
 
-        if (fscanf_s(arquivo, "%d", &recorde) != 1 || recorde < 0) {
+    if (caminho[0] == '\0')
+        return 0;
+
+    if (fopen_s(&arquivo, caminho, "r") == 0 &&
+        arquivo != NULL) {
+
+        if (fscanf_s(arquivo, "%d", &recorde) != 1 ||
+            recorde < 0) {
             recorde = 0;
         }
 
@@ -54,22 +89,29 @@ int carregar_recorde() {
     return recorde;
 }
 
-
 void atualizar_recorde(int pontuacao, int* recorde) {
-
     if (pontuacao > *recorde) {
-
         FILE* arquivo = NULL;
+        char caminho[TAM_CAMINHO];
 
-        if (fopen_s(&arquivo, "recorde.txt", "w") == 0 && arquivo != NULL) {
+        obter_caminho_recorde(caminho, sizeof(caminho));
 
-            fprintf(arquivo, "%d", pontuacao);
+        if (caminho[0] == '\0')
+            return;
+
+        if (fopen_s(&arquivo, caminho, "w") == 0 &&
+            arquivo != NULL) {
+
+            if (fprintf(arquivo, "%d", pontuacao) > 0) {
+                *recorde = pontuacao;
+            }
+
             fclose(arquivo);
-
-            *recorde = pontuacao;
         }
     }
 }
+
+
 
 void carregar_fase(
     int faseAtual,
@@ -283,7 +325,7 @@ void trocar_fundo(int faseAtual, ALLEGRO_BITMAP** fundoAtual) {
 
 int main()
 {
-
+    //SOM AMBIENTE
     float volumeMusica = 0.5;
 
     ALLEGRO_AUDIO_STREAM* musicaMenu = NULL;
@@ -291,6 +333,11 @@ int main()
     ALLEGRO_AUDIO_STREAM* musicaGrecia = NULL;
 
     int musicaAtual = -1;
+
+    // EFEITOS SONOROS
+    ALLEGRO_SAMPLE* somPulo = NULL;
+    ALLEGRO_SAMPLE* somDano = NULL;
+    ALLEGRO_SAMPLE* somDisparo = NULL;
 
     // INICIALIZACAO DO ALLEGRO
     al_init();
@@ -300,11 +347,33 @@ int main()
     al_init_font_addon();
     al_init_ttf_addon();
     al_init_image_addon();
-    al_install_audio();
-    al_init_acodec_addon();
-    al_reserve_samples(10);
 
-    
+    // INICIALIZACAO DO AUDIO
+    if (!al_install_audio()) {
+        printf("ERRO: nao foi possivel inicializar o audio!\n");
+    }
+
+    if (!al_init_acodec_addon()) {
+        printf("ERRO: nao foi possivel inicializar os codecs de audio!\n");
+    }
+
+    if (!al_reserve_samples(10)) {
+        printf("ERRO: nao foi possivel reservar canais de audio!\n");
+    }
+
+    // CARREGA OS EFEITOS SONOROS
+    somPulo = al_load_sample("assets/sons/pulo.wav");
+    somDano = al_load_sample("assets/sons/dano.wav");
+    somDisparo = al_load_sample("assets/sons/disparo.wav");
+
+    if (!somPulo || !somDano || !somDisparo) {
+        printf("Erro ao carregar um ou mais efeitos sonoros!\n");
+    }
+
+    // VERIFICA SE OS SONS FORAM CARREGADOS
+    if (!somPulo || !somDano || !somDisparo) {
+        printf("Erro ao carregar os efeitos sonoros!\n");
+    }
 
     // JANELA: mantida em 1280 x 720
     ALLEGRO_DISPLAY* display = al_create_display(1280, 720);
@@ -312,6 +381,13 @@ int main()
 
     // CARREGA SOMENTE O FUNDO DA FASE INICIAL
     ALLEGRO_BITMAP* fundoAtual = NULL;
+    ALLEGRO_BITMAP* fundoMenu = NULL;
+
+    fundoMenu = al_load_bitmap("assets/menu/fundo_menu.png");
+
+    if (fundoMenu == NULL) {
+        printf("Erro ao carregar o fundo do menu!\n");
+    }
 
     // IMAGENS DOS OBJETOS HISTORICOS DO EGITO
     ALLEGRO_BITMAP* imagemPapiro = NULL;
@@ -415,6 +491,50 @@ int main()
     if (!fonte) fonte = al_create_builtin_font();
     if (!titulo) titulo = fonte;
 
+    // FONTES PERSONALIZADAS DO MENU
+    ALLEGRO_FONT* tituloMenu = al_load_ttf_font(
+        "assets/fontes/Uncial_Antiqua/UncialAntiqua-Regular.ttf",
+        68, 0
+    );
+
+    ALLEGRO_FONT* fonteMenu = al_load_ttf_font(
+        "assets/fontes/Cinzel/static/Cinzel-Bold.ttf",
+        26, 0
+    );
+
+    // FONTES ALTERNATIVAS CASO OCORRA ERRO NO CARREGAMENTO
+    if (tituloMenu == NULL) {
+        printf("Erro ao carregar a fonte Uncial Antiqua!\n");
+        tituloMenu = titulo;
+    }
+
+    if (fonteMenu == NULL) {
+        printf("Erro ao carregar a fonte Cinzel!\n");
+        fonteMenu = fonte;
+    }
+
+    // FONTES PERSONALIZADAS DO QUESTIONARIO
+    ALLEGRO_FONT* tituloCinzel = al_load_ttf_font(
+        "assets/fontes/Cinzel_Decorative/CinzelDecorative-Bold.ttf",
+        28, 0
+    );
+
+    ALLEGRO_FONT* fonteCinzel = al_load_ttf_font(
+        "assets/fontes/Cinzel/static/Cinzel-Regular.ttf",
+        24, 0
+    );
+
+    // FONTES ALTERNATIVAS
+    if (tituloCinzel == NULL) {
+        printf("Erro ao carregar a fonte Cinzel Decorative!\n");
+        tituloCinzel = titulo;
+    }
+
+    if (fonteCinzel == NULL) {
+        printf("Erro ao carregar a fonte Cinzel!\n");
+        fonteCinzel = fonte;
+    }
+
     ALLEGRO_EVENT_QUEUE* fila = al_create_event_queue();
     ALLEGRO_TIMER* timer = al_create_timer(1.0 / 60);
 
@@ -433,6 +553,8 @@ int main()
     float botaoX = 490;
     float botaoLargura = 300;
     float botaoAltura = 60;
+
+   
 
     // VARIAVEIS DA GAMEPLAY (valores originais da equipe)
     float posicaoX = 50;
@@ -679,88 +801,6 @@ int main()
         // TECLAS: pulo, pausa e retorno ao menu
         if (evento.type == ALLEGRO_EVENT_KEY_DOWN) {
 
-
-
-
-            // ATALHO PROVISORIO DE TESTE - FASE 2
-            if (evento.keyboard.keycode == ALLEGRO_KEY_F2) {
-
-                // Seleciona a Grecia
-                faseAtual = 2;
-
-                // Reinicia os dados da partida para o teste
-                posicaoX = 50;
-                posicaoY = 300;
-                velocidadeVertical = 0;
-                cameraX = 0;
-
-                vidas = 5;
-                pontuacao = 0;
-                fragmentosTemporais = 0;
-
-                // Ativa os dados da fase 2
-                qtdPlataformas = 20;
-                qtdObstaculos = 6;
-
-                objetosHistoricos = objetosGrecia;
-                plataformas = plataformasGrecia;
-                obstaculos = obstaculosGrecia;
-
-                // Carrega cenário, objetos e chefe da Grécia
-                carregar_fase(
-                    faseAtual,
-                    objetosHistoricos,
-                    plataformas,
-                    obstaculos,
-                    &chefeX,
-                    &chefeY,
-                    &larguraCenario
-                );
-
-                // Troca o fundo
-                trocar_fundo(faseAtual, &fundoAtual);
-
-                // Reinicia os objetos históricos
-                for (int i = 0; i < 3; i++) {
-                    objetosEncontrados[i] = false;
-                }
-
-                // Reinicia os obstáculos
-                for (int i = 0; i < 6; i++) {
-                    obstaculosSuperados[i] = false;
-                }
-
-                // Reinicia o estado do chefe
-                chefeDesbloqueado = false;
-                pertoDoChefe = false;
-                mostrarDialogoChefe = false;
-
-                // Reinicia os ataques
-                tempoAtaqueChefe = 0;
-
-                for (int i = 0; i < MAX_ATAQUES_CHEFE; i++) {
-                    ataquesChefe[i].ativo = false;
-                }
-
-                // Reinicia controles e interações
-                invulneravel = false;
-                tempoInvulneravel = 0;
-                personagemVisivel = true;
-                derrota = false;
-                estaNoChao = false;
-
-                mostrarInformacao = false;
-                pertoDoObjeto = false;
-                objetoAtual = -1;
-                perguntaAtual = 0;
-
-                // Entra diretamente na gameplay
-                estado = GAMEPLAY;
-            }
-
-
-
-
             if (estado == GAMEPLAY) {
                 if ((evento.keyboard.keycode == ALLEGRO_KEY_SPACE ||
                     evento.keyboard.keycode == ALLEGRO_KEY_UP ||
@@ -771,6 +811,12 @@ int main()
                     personagemPulando = true;
                     quadroJump = 0;
                     tempoAnimacaoJump = 0;
+
+                    // SOM DE PULO
+                    if (somPulo != NULL) {
+                        al_play_sample(somPulo, 1.0, 0.0, 1.0,
+                            ALLEGRO_PLAYMODE_ONCE, NULL);
+                    }
                 }
 
                 if (evento.keyboard.keycode == ALLEGRO_KEY_ESCAPE)
@@ -953,16 +999,18 @@ int main()
 
             if (estado == MENU) {
 
-                if (clicou_botao(mx, my, botaoX, 430, botaoLargura / 2, 45)) {
+                if (clicou_botao(mx, my, 498, 468, 44, 44)) {
                     volumeMusica -= 0.1;
                     if (volumeMusica < 0.0)
                         volumeMusica = 0.0;
                 }
-                else if (clicou_botao(mx, my, botaoX + botaoLargura / 2, 430, botaoLargura / 2, 45)) {
+                else if (clicou_botao(mx, my, 738, 468, 44, 44)) {
                     volumeMusica += 0.1;
                     if (volumeMusica > 1.0)
                         volumeMusica = 1.0;
                 }
+
+
                 else if (clicou_botao(mx, my, botaoX, 250, botaoLargura, botaoAltura)) {
                     REINICIAR_PARTIDA();
                     estado = GAMEPLAY;
@@ -974,12 +1022,18 @@ int main()
 
             else if (estado == PAUSA) {
 
-                if (clicou_botao(mx, my, botaoX, 480, botaoLargura / 2, 45)) {
+                if (clicou_botao(mx, my,
+                    botaoX + botaoLargura / 4 - 62.5,
+                    480, 45, 45)) {
+
                     volumeMusica -= 0.1;
                     if (volumeMusica < 0.0)
                         volumeMusica = 0.0;
                 }
-                else if (clicou_botao(mx, my, botaoX + botaoLargura / 2, 480, botaoLargura / 2, 45)) {
+                else if (clicou_botao(mx, my,
+                    botaoX + 3 * botaoLargura / 4 + 17.5,
+                    480, 45, 45)) {
+
                     volumeMusica += 0.1;
                     if (volumeMusica > 1.0)
                         volumeMusica = 1.0;
@@ -1110,6 +1164,12 @@ int main()
 
                                     ataquesChefe[i].ativo = true;
 
+                                    // SOM DE DISPARO DO CHEFE
+                                    if (somDisparo != NULL) {
+                                        al_play_sample(somDisparo, 1.0, 0.0, 1.0,
+                                            ALLEGRO_PLAYMODE_ONCE, NULL);
+                                    }
+
                                     // INICIA A ANIMACAO DE ATAQUE DO CHEFE
                                     if (faseAtual == 1) {
                                         anubisAtacando = true;
@@ -1159,6 +1219,11 @@ int main()
                             if (!invulneravel) {
 
                                 vidas--;
+                                // SOM DE DANO
+                                if (somDano != NULL) {
+                                    al_play_sample(somDano, 1.0, 0.0, 1.0,
+                                        ALLEGRO_PLAYMODE_ONCE, NULL);
+                                }
                                 pontuacao -= 100;
 
                                 if (pontuacao < 0) {
@@ -1342,6 +1407,12 @@ int main()
                 if (posicaoY > 720) {
                     if (!invulneravel) {
                         vidas--;
+
+                        // SOM DE DANO
+                        if (somDano != NULL) {
+                            al_play_sample(somDano, 1.0, 0.0, 1.0,
+                                ALLEGRO_PLAYMODE_ONCE, NULL);
+                        }
                         pontuacao -= 100;
 
                         if (pontuacao < 0) {
@@ -1366,6 +1437,11 @@ int main()
                         posicaoY + alturaPersonagem > obstaculos[i].y &&
                         posicaoY < obstaculos[i].y + obstaculos[i].altura) {
                         vidas--;
+                        // SOM DE DANO
+                        if (somDano != NULL) {
+                            al_play_sample(somDano, 1.0, 0.0, 1.0,
+                                ALLEGRO_PLAYMODE_ONCE, NULL);
+                        }
                         pontuacao -= 100;
 
                         if (pontuacao < 0) {
@@ -1425,15 +1501,16 @@ int main()
             if (estado == MENU) {
                 al_clear_to_color(al_map_rgb(190, 150, 210));
 
-                desenhar_tela_menu(titulo, fonte, botaoX, botaoLargura, botaoAltura);
+                desenhar_tela_menu(fundoMenu, tituloMenu, fonteMenu,
+                    botaoX, botaoLargura, botaoAltura);
 
                 // CONTROLE DE VOLUME DO MENU
                 al_draw_textf(
-                    fonte,
-                    al_map_rgb(255, 255, 255),
-                    640, 415,
+                    fonteMenu,
+                    al_map_rgb(97, 53, 16),
+                    640, 470,
                     ALLEGRO_ALIGN_CENTER,
-                    "Volume: %.0f%%",
+                    "VOLUME: %.0f%%",
                     volumeMusica * 100
                 );
             }
@@ -1444,7 +1521,7 @@ int main()
                 al_clear_to_color(al_map_rgb(30, 25, 50));
 
                 al_draw_text(
-                    titulo,
+                    tituloCinzel,
                     al_map_rgb(255, 220, 0),
                     640, 80,
                     ALLEGRO_ALIGN_CENTER,
@@ -1454,7 +1531,7 @@ int main()
                 );
 
                 al_draw_textf(
-                    fonte,
+                    fonteCinzel,
                     al_map_rgb(255, 255, 255),
                     640, 160,
                     ALLEGRO_ALIGN_CENTER,
@@ -1463,7 +1540,7 @@ int main()
                 );
 
                 al_draw_textf(
-                    fonte,
+                    fonteCinzel,
                     al_map_rgb(255, 100, 100),
                     640, 195,
                     ALLEGRO_ALIGN_CENTER,
@@ -1487,7 +1564,7 @@ int main()
                     }
 
                     al_draw_multiline_text(
-                        fonte,
+                        fonteCinzel,
                         al_map_rgb(255, 255, 255),
                         640, 230,
                         900, 35,
@@ -1497,7 +1574,7 @@ int main()
 
                     for (int i = 0; i < 3; i++) {
                         al_draw_textf(
-                            fonte,
+                            fonteCinzel,
                             al_map_rgb(255, 220, 150),
                             640, 360 + i * 65,
                             ALLEGRO_ALIGN_CENTER,
@@ -1509,7 +1586,7 @@ int main()
                 }
 
                 al_draw_text(
-                    fonte,
+                    fonteCinzel,
                     al_map_rgb(255, 255, 255),
                     640, 590,
                     ALLEGRO_ALIGN_CENTER,
@@ -1524,7 +1601,7 @@ int main()
                 }
 
                 al_draw_text(
-                    fonte,
+                    fonteCinzel,
                     al_map_rgb(200, 200, 200),
                     640, 675,
                     ALLEGRO_ALIGN_CENTER,
@@ -1537,7 +1614,7 @@ int main()
                 al_clear_to_color(al_map_rgb(30, 25, 50));
 
                 al_draw_text(
-                    titulo,
+                    tituloCinzel,
                     al_map_rgb(255, 220, 0),
                     640, 180,
                     ALLEGRO_ALIGN_CENTER,
@@ -1545,7 +1622,7 @@ int main()
                 );
 
                 al_draw_text(
-                    titulo,
+                    tituloCinzel,
                     al_map_rgb(255, 255, 255),
                     640, 250,
                     ALLEGRO_ALIGN_CENTER,
@@ -1796,31 +1873,84 @@ int main()
                     );
                 }
 
+
                 // DESENHA OS ATAQUES DO CHEFE
                 for (int i = 0; i < MAX_ATAQUES_CHEFE; i++) {
 
                     if (ataquesChefe[i].ativo) {
 
-                        // PROJETIL EM TOM VERMELHO
-                        al_draw_filled_rectangle(
-                            ataquesChefe[i].x - cameraX,
-                            ataquesChefe[i].y,
-                            ataquesChefe[i].x + 18 - cameraX,
-                            ataquesChefe[i].y + 18,
-                            al_map_rgb(220, 50, 40)
-                        );
+                        // CENTRO DO PROJETIL
+                        float centroX = ataquesChefe[i].x + 9 - cameraX;
+                        float centroY = ataquesChefe[i].y + 9;
 
-                        // CONTORNO DOURADO
-                        al_draw_rectangle(
-                            ataquesChefe[i].x - cameraX,
-                            ataquesChefe[i].y,
-                            ataquesChefe[i].x + 18 - cameraX,
-                            ataquesChefe[i].y + 18,
-                            al_map_rgb(255, 200, 0),
-                            2
-                        );
+                        // PROJETIL DO ANUBIS - ENERGIA EGIPCIA
+                        if (faseAtual == 1) {
+
+                            // BRILHO EXTERNO DOURADO
+                            al_draw_filled_circle(
+                                centroX, centroY,
+                                11,
+                                al_map_rgb(120, 75, 150)
+                            );
+
+                            // CONTORNO DOURADO
+                            al_draw_circle(
+                                centroX, centroY,
+                                10,
+                                al_map_rgb(255, 190, 65),
+                                2
+                            );
+
+                            // NUCLEO ROXO
+                            al_draw_filled_circle(
+                                centroX, centroY,
+                                6,
+                                al_map_rgb(155, 65, 220)
+                            );
+
+                            // CENTRO LUMINOSO
+                            al_draw_filled_circle(
+                                centroX - 2, centroY - 2,
+                                2,
+                                al_map_rgb(240, 200, 255)
+                            );
+                        }
+
+                        // PROJETIL DO MINOTAURO - ENERGIA GREGA
+                        else if (faseAtual == 2) {
+
+                            // BRILHO EXTERNO AZUL
+                            al_draw_filled_circle(
+                                centroX, centroY,
+                                11,
+                                al_map_rgb(40, 90, 150)
+                            );
+
+                            // CONTORNO AZUL-CLARO
+                            al_draw_circle(
+                                centroX, centroY,
+                                10,
+                                al_map_rgb(100, 210, 255),
+                                2
+                            );
+
+                            // NUCLEO VIOLETA
+                            al_draw_filled_circle(
+                                centroX, centroY,
+                                6,
+                                al_map_rgb(115, 85, 230)
+                            );
+
+                            // CENTRO LUMINOSO
+                            al_draw_filled_circle(
+                                centroX - 2, centroY - 2,
+                                2,
+                                al_map_rgb(210, 225, 255)
+                            );
+                        }
                     }
                 }
+
 
                 desenhar_personagem(
                     posicaoX, posicaoY,
@@ -1941,13 +2071,13 @@ int main()
                 }
 
                 if (estado == PAUSA) {
-                    desenhar_tela_pausa(titulo, fonte, botaoX, botaoLargura, botaoAltura);
+                    desenhar_tela_pausa(tituloCinzel, fonteCinzel, botaoX, botaoLargura, botaoAltura);
 
                     // CONTROLE DE VOLUME DA PAUSA
                     al_draw_textf(
-                        fonte,
+                        fonteCinzel,
                         al_map_rgb(255, 255, 255),
-                        640, 465,
+                        640, 485,
                         ALLEGRO_ALIGN_CENTER,
                         "Volume: %.0f%%",
                         volumeMusica * 100
@@ -1955,18 +2085,18 @@ int main()
                 }
 
                 else if (estado == DERROTA) {
-                    desenhar_tela_derrota(titulo, fonte, botaoX, botaoLargura, botaoAltura);
+                    desenhar_tela_derrota(tituloCinzel, fonteCinzel, botaoX, botaoLargura, botaoAltura);
                 }
                 else if (estado == VITORIA) {
                     desenhar_tela_vitoria(
-                        titulo, fonte,
+                        tituloCinzel, fonteCinzel,
                         botaoX, botaoLargura, botaoAltura,
                         pontuacao, fragmentosTemporais, vidas
                     );
                 }
                 else if (estado == JORNADA_INCOMPLETA) {
                     desenhar_tela_jornada_incompleta(
-                        titulo, fonte,
+                        tituloCinzel, fonteCinzel,
                         botaoX, botaoLargura, botaoAltura,
                         pontuacao, fragmentosTemporais, vidas
                     );
@@ -2066,6 +2196,41 @@ int main()
     // FINALIZACAO E LIBERACAO DE RECURSOS
     al_destroy_timer(timer);
     al_destroy_event_queue(fila);
+
+    // LIBERA OS EFEITOS SONOROS
+    if (somPulo != NULL) {
+        al_destroy_sample(somPulo);
+    }
+
+    if (somDano != NULL) {
+        al_destroy_sample(somDano);
+    }
+
+    if (somDisparo != NULL) {
+        al_destroy_sample(somDisparo);
+    }
+    
+    // LIBERA AS MUSICAS
+    if (musicaMenu != NULL) {
+        al_set_audio_stream_playing(musicaMenu, false);
+        al_detach_audio_stream(musicaMenu);
+        al_destroy_audio_stream(musicaMenu);
+    }
+
+    if (musicaEgito != NULL) {
+        al_set_audio_stream_playing(musicaEgito, false);
+        al_detach_audio_stream(musicaEgito);
+        al_destroy_audio_stream(musicaEgito);
+    }
+
+    if (musicaGrecia != NULL) {
+        al_set_audio_stream_playing(musicaGrecia, false);
+        al_detach_audio_stream(musicaGrecia);
+        al_destroy_audio_stream(musicaGrecia);
+    }
+
+    // FINALIZA O SISTEMA DE AUDIO
+    al_uninstall_audio();
    
     // LIBERA AS IMAGENS DOS OBJETOS DO EGITO
     if (imagemPapiro != NULL) {
@@ -2127,9 +2292,43 @@ int main()
         al_destroy_bitmap(fundoAtual);
     }
 
+    if (fundoMenu != NULL) {
+        al_destroy_bitmap(fundoMenu);
+    }
+
     al_destroy_display(display);
 
-    if (titulo != fonte) al_destroy_font(titulo);
+    // LIBERA AS FONTES DO MENU
+    if (tituloMenu != titulo && tituloMenu != fonte) {
+        al_destroy_font(tituloMenu);
+    }
+
+    if (fonteMenu != fonte && fonteMenu != titulo &&
+        fonteMenu != tituloMenu) {
+        al_destroy_font(fonteMenu);
+    }
+
+    // LIBERA AS FONTES ORIGINAIS
+    if (titulo != fonte) {
+        al_destroy_font(titulo);
+    }
+
+    // LIBERA AS FONTES DO QUESTIONARIO
+    if (tituloCinzel != titulo &&
+        tituloCinzel != fonte &&
+        tituloCinzel != tituloMenu &&
+        tituloCinzel != fonteMenu) {
+        al_destroy_font(tituloCinzel);
+    }
+
+    if (fonteCinzel != fonte &&
+        fonteCinzel != titulo &&
+        fonteCinzel != tituloMenu &&
+        fonteCinzel != fonteMenu &&
+        fonteCinzel != tituloCinzel) {
+        al_destroy_font(fonteCinzel);
+    }
+
     al_destroy_font(fonte);
 
     return 0;

@@ -36,26 +36,42 @@ bool clicou_botao(int mx, int my, float x, float y,
 }
 
 // DESENHA A TELA DE MENU PRINCIPAL
-void desenhar_tela_menu(ALLEGRO_FONT* titulo,
-    ALLEGRO_FONT* fonte, float botaoX,
-    float botaoLargura, float botaoAltura)
+void desenhar_tela_menu(ALLEGRO_BITMAP* fundoMenu,
+    ALLEGRO_FONT* titulo, ALLEGRO_FONT* fonte,
+    float botaoX, float botaoLargura, float botaoAltura){
+   
+    if (fundoMenu != NULL) {
+        al_draw_scaled_bitmap(
+            fundoMenu,
+            0, 0,
+            al_get_bitmap_width(fundoMenu),
+            al_get_bitmap_height(fundoMenu),
+            0, 0,
+            1280, 720,
+            0
+        );
+    }
 
-{
-    al_draw_text(titulo, al_map_rgb(0, 0, 255),
-        640, 120, ALLEGRO_ALIGN_CENTER, "GUARDIA DO TEMPO");
+    // TITULO DO JOGO
 
+    al_draw_text(titulo, al_map_rgb(97, 53, 16),
+        640, 120, ALLEGRO_ALIGN_CENTER, "GUARDIÃ DO TEMPO");
+
+    // BOTAO NOVO JOGO
     desenhar_botao(botaoX, 250, botaoLargura, botaoAltura,
-        "NOVO JOGO", fonte, al_map_rgb(0, 0, 255));
+        "NOVO JOGO", fonte, al_map_rgb(23, 60, 80));
 
+    // BOTAO SAIR
     desenhar_botao(botaoX, 340, botaoLargura, botaoAltura,
-        "SAIR", fonte, al_map_rgb(0, 0, 255));
+        "SAIR", fonte, al_map_rgb(23, 60, 80));
 
+   
     // CONTROLES DE VOLUME
-    desenhar_botao_volume(botaoX + botaoLargura / 4,
-        452.5, 22.5, "-", fonte, al_map_rgb(180, 50, 50));
+    desenhar_botao_volume(520,
+        490, 22, "-", fonte, al_map_rgb(180, 50, 50));
 
-    desenhar_botao_volume(botaoX + 3 * botaoLargura / 4,
-        452.5, 22.5, "+", fonte, al_map_rgb(50, 150, 50));
+    desenhar_botao_volume(760,
+        490, 22, "+", fonte, al_map_rgb(50, 150, 50));
 }
 
 // DESENHA A TELA DE PAUSA
@@ -76,10 +92,10 @@ void desenhar_tela_pausa(ALLEGRO_FONT* titulo,
         "MENU PRINCIPAL", fonte, al_map_rgb(0, 0, 255));
 
     // CONTROLES DE VOLUME
-    desenhar_botao_volume(botaoX + botaoLargura / 4,
+    desenhar_botao_volume(botaoX + botaoLargura / 4 - 40,
         502.5, 22.5, "-", fonte, al_map_rgb(180, 50, 50));
 
-    desenhar_botao_volume(botaoX + 3 * botaoLargura / 4,
+    desenhar_botao_volume(botaoX + 3 * botaoLargura / 4 + 40,
         502.5, 22.5, "+", fonte, al_map_rgb(50, 150, 50));
 }
 
@@ -114,15 +130,15 @@ void desenhar_tela_vitoria(
     al_clear_to_color(al_map_rgb(20, 30, 55));
 
     al_draw_text(titulo, al_map_rgb(255, 220, 0),
-        640, 90, ALLEGRO_ALIGN_CENTER, "PARABENS!");
+        640, 90, ALLEGRO_ALIGN_CENTER, "PARABÉNS!");
 
     al_draw_text(fonte, al_map_rgb(255, 255, 255),
         640, 155, ALLEGRO_ALIGN_CENTER,
-        "Voce completou toda a jornada!");
+        "Você completou toda a jornada!");
 
     al_draw_textf(fonte, al_map_rgb(255, 255, 255),
         640, 280, ALLEGRO_ALIGN_CENTER,
-        "Pontuacao final: %d", pontuacao);
+        "Pontuação final: %d", pontuacao);
 
     al_draw_textf(fonte, al_map_rgb(0, 180, 255),
         640, 330, ALLEGRO_ALIGN_CENTER,
@@ -157,11 +173,11 @@ void desenhar_tela_jornada_incompleta(
 
     al_draw_text(fonte, al_map_rgb(255, 255, 255),
         640, 190, ALLEGRO_ALIGN_CENTER,
-        "Voce nao cumpriu todos os requisitos.");
+        "Voce não cumpriu todos os requisitos.");
 
     al_draw_textf(fonte, al_map_rgb(255, 255, 255),
         640, 280, ALLEGRO_ALIGN_CENTER,
-        "Pontuacao: %d", pontuacao);
+        "Pontuação: %d", pontuacao);
 
     al_draw_textf(fonte, al_map_rgb(0, 180, 255),
         640, 330, ALLEGRO_ALIGN_CENTER,
