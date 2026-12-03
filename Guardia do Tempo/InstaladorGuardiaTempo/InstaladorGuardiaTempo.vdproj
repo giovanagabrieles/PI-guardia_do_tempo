@@ -159,6 +159,12 @@
         }
         "Entry"
         {
+        "MsmKey" = "8:_674A238AB009448BB5A489372109DF9D"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
         "MsmKey" = "8:_6B92BA5A7ECA42E0AD7A913044B64588"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
@@ -285,12 +291,6 @@
         }
         "Entry"
         {
-        "MsmKey" = "8:_D2781939D0B54931807F29FA34504103"
-        "OwnerKey" = "8:_UNDEFINED"
-        "MsmSig" = "8:_UNDEFINED"
-        }
-        "Entry"
-        {
         "MsmKey" = "8:_D3C2FCE7D3714A5AA100905B298F9026"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
@@ -373,6 +373,14 @@
         "PrivateKeyFile" = "8:"
         "TimeStampServer" = "8:"
         "InstallerBootstrapper" = "3:2"
+            "BootstrapperCfg:{63ACBE69-63AA-4F98-B2B6-99F9E24495F2}"
+            {
+            "Enabled" = "11:TRUE"
+            "PromptEnabled" = "11:TRUE"
+            "PrerequisitesLocation" = "2:1"
+            "Url" = "8:"
+            "ComponentsUrl" = "8:"
+            }
         }
         "Release"
         {
@@ -886,6 +894,26 @@
             "IsDependency" = "11:FALSE"
             "IsolateTo" = "8:"
             }
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_674A238AB009448BB5A489372109DF9D"
+            {
+            "SourcePath" = "8:..\\..\\..\\icon\\guardia_do_tempo_novo.ico"
+            "TargetName" = "8:guardia_do_tempo_novo.ico"
+            "Tag" = "8:"
+            "Folder" = "8:_6C63B629F4624072B58EFC49EBCC816F"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_6B92BA5A7ECA42E0AD7A913044B64588"
             {
             "SourcePath" = "8:..\\..\\assets\\fontes\\Cinzel\\Cinzel-VariableFont_wght.ttf"
@@ -1304,26 +1332,6 @@
             "Register" = "3:1"
             "Exclude" = "11:FALSE"
             "IsDependency" = "11:TRUE"
-            "IsolateTo" = "8:"
-            }
-            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_D2781939D0B54931807F29FA34504103"
-            {
-            "SourcePath" = "8:..\\..\\..\\icon\\guardia_do_tempo.ico"
-            "TargetName" = "8:guardia_do_tempo.ico"
-            "Tag" = "8:"
-            "Folder" = "8:_6C63B629F4624072B58EFC49EBCC816F"
-            "Condition" = "8:"
-            "Transitive" = "11:FALSE"
-            "Vital" = "11:TRUE"
-            "ReadOnly" = "11:FALSE"
-            "Hidden" = "11:FALSE"
-            "System" = "11:FALSE"
-            "Permanent" = "11:FALSE"
-            "SharedLegacy" = "11:FALSE"
-            "PackageAs" = "3:1"
-            "Register" = "3:1"
-            "Exclude" = "11:FALSE"
-            "IsDependency" = "11:FALSE"
             "IsolateTo" = "8:"
             }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_D3C2FCE7D3714A5AA100905B298F9026"
@@ -1768,7 +1776,7 @@
         "Name" = "8:Microsoft Visual Studio"
         "ProductName" = "8:Guardia do Tempo"
         "ProductCode" = "8:{1FF469EF-5FED-45B2-9153-BA4065EACE5B}"
-        "PackageCode" = "8:{EF7A867C-3405-4976-8EF9-3EF1B0E7AA1B}"
+        "PackageCode" = "8:{C354F00F-514A-49F0-B688-301F902BD1CB}"
         "UpgradeCode" = "8:{62275914-C332-4CA4-BD27-1A851C971DE4}"
         "AspNetVersion" = "8:2.0.50727.0"
         "RestartWWWService" = "11:FALSE"
@@ -1899,7 +1907,7 @@
             "Target" = "8:_53CF7375DFD74A10B057871A9305DFF4"
             "Folder" = "8:_412D09CBABA443A8AEA737EC5FEEA0AF"
             "WorkingFolder" = "8:_6C63B629F4624072B58EFC49EBCC816F"
-            "Icon" = "8:_D2781939D0B54931807F29FA34504103"
+            "Icon" = "8:_674A238AB009448BB5A489372109DF9D"
             "Feature" = "8:"
             }
             "{970C0BB2-C7D0-45D7-ABFA-7EC378858BC0}:_DACE715E934A4F198A0E61DB4CA2F8E3"
@@ -1913,7 +1921,7 @@
             "Target" = "8:_53CF7375DFD74A10B057871A9305DFF4"
             "Folder" = "8:_821CF5A19CEB4F98932F1D05A65A5601"
             "WorkingFolder" = "8:_6C63B629F4624072B58EFC49EBCC816F"
-            "Icon" = "8:_D2781939D0B54931807F29FA34504103"
+            "Icon" = "8:_674A238AB009448BB5A489372109DF9D"
             "Feature" = "8:"
             }
         }
