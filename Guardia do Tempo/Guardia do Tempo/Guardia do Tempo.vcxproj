@@ -159,7 +159,7 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
     <Link>
-      <SubSystem>Console</SubSystem>
+      <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
     <Manifest>
@@ -181,6 +181,13 @@
     <ClInclude Include="Interface.h" />
     <ClInclude Include="Objetos.h" />
     <ClInclude Include="Personagem.h" />
+    <ClInclude Include="resource.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="recursos.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="..\..\..\icon\guardia_do_tempo.ico" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

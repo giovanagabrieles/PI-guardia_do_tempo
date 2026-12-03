@@ -4,4 +4,7 @@
     <Platform Name="x86" />
   </Configurations>
   <Project Path="Guardia do Tempo/Guardia do Tempo.vcxproj" Id="2687db8e-7d17-43be-82fe-b9473ae7fb5d" />
+  <Project Path="InstaladorGuardiaTempo/InstaladorGuardiaTempo.vdproj" Type="Installer">
+    <Build Solution="Release|x64" />
+  </Project>
 </Solution>
